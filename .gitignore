@@ -1,0 +1,21 @@
+# Du lieu anh: chia se qua Google Drive, khong dua len GitHub
+Datasets/
+*.zip
+
+# Trong so, du doan, file tam cua tung lan train (file lon hoac co duong dan rieng tung may)
+ket_qua/trong_so/
+ket_qua/du_doan/
+ket_qua/demo/
+ket_qua/du_lieu/
+*.pt
+*.pth
+*.pkl
+
+# Moi truong Python
+.venv/
+__pycache__/
+*.pyc
+
+# File tam cua ultralytics
+*.cache
+runs/

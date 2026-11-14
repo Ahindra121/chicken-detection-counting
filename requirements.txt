@@ -1,0 +1,22 @@
+# Cai theo thu tu (Python 3.11, card NVIDIA, CUDA 12.1):
+#   python -m venv .venv
+#   .venv\Scripts\activate
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
+# Kiem tra: python -c "import torch; print(torch.cuda.is_available())" phai in True (nguoi lam M2, M3).
+#
+# pandas 2.2.3 va scikit-learn 1.6.1 duoc chon co y: tren may nhom, Windows (Application Control)
+# chan DLL cua pandas ban moi va scikit-learn 1.9.1. Khong nang cap hai goi nay.
+torch==2.5.1+cu121
+torchvision==0.20.1+cu121
+ultralytics==8.4.212
+gradio==6.32.0
+pandas==2.2.3
+numpy==2.4.6
+scikit-learn==1.6.1
+scikit-image==0.26.0
+scipy==1.17.1
+opencv-python==5.0.0.93
+joblib==1.6.0
+pillow==13.0.0
+polars==2.1.0
+matplotlib==3.11.2
