@@ -42,18 +42,27 @@ Hệ thống **phát hiện từng con gà trong ảnh chụp từ camera trần
 
 | Tập | Số ảnh | Số con | Dùng để |
 | --- | --- | --- | --- |
-| Train | 1.256 | 277.024 | Train; ai cần val thì tự tách từ đây |
-| Test | 231 | 50.259 | Đánh giá một lần |
+| Train (`pio_train`) | 1.256 | 277.024 | Phần train, val được tách từ đây |
+| Test (`pio_test`) | 231 | 50.259 | Đánh giá một lần |
 
-**Val do mỗi thành viên tự tách từ train** khi cần (chọn số epoch, `C` của SVM, ngưỡng đếm). Nhóm có sẵn một cách tách gợi ý, không bắt buộc: 190 ảnh val (39.994 con), tách theo nhóm ảnh gần giống như trên nên không lọt ảnh trùng vào val (tương quan lớn nhất val–phần còn lại 0,849). Mỗi người ghi rõ cách tách val của mình trong báo cáo.
+**Val tách từ train, dùng chung cho cả ba mô hình.** Ban đầu chỉ chia train/test, để mô hình nào không cần val vẫn học được toàn bộ phần train. Cả ba mô hình đều cần val (M1 chọn `C` của SVM; M2, M3 chọn số epoch; cả ba chọn ngưỡng đếm), nên nhóm thống nhất tách **một** val chung từ `pio_train`. Ba mô hình cùng train, cùng val, cùng test thì khác biệt kết quả chỉ còn do mô hình.
+
+| Tập | File | Số ảnh | Số con | Tỉ lệ trên toàn bộ |
+| --- | --- | --- | --- | --- |
+| Train | `goi_y_train_con` | 1.066 | 237.030 | 71,7% |
+| Val | `goi_y_val` | 190 | 39.994 | 12,8% |
+| Test | `pio_test` | 231 | 50.259 | 15,5% |
+
+Val là 15% của `pio_train`, tách cùng cách với test: theo nhóm ảnh gần giống, phân tầng theo chuồng–tuần (seed 1). Tương quan lớn nhất val–phần còn lại là 0,849, tức không có ảnh gần trùng nằm ở cả train và val. Riêng E2 tách val từ chuồng P (mục 7).
 
 Không có bước xử lý ảnh riêng (không thu nhỏ trước, không chỉnh sáng, không CLAHE). Đổi kích thước và tăng cường dữ liệu do từng mô hình làm khi train, để ảnh lúc suy luận được xử lý giống hệt lúc train.
 
 ## 4. Pipeline huấn luyện
 
-1. **Train:** mỗi thành viên train mô hình của mình chỉ trên tập train. Cần chọn tham số (M1 chọn `C`; M2, M3 chọn số epoch) thì tự tách val từ train.
-2. **Chọn ngưỡng đếm:** ngưỡng tin cậy của **cả ba** được chọn bằng cùng một lệnh (`danh_gia.py chon_nguong`) trên val của từng người, theo MAE đếm, không dùng ngưỡng mặc định. Lệnh này từ chối nếu val có ảnh test.
-3. **Đánh giá:** chạy cả ba đúng một lần trên test, chấm bằng cùng một script. Không quay lại chỉnh tham số sau khi đã xem kết quả test.
+1. **Train:** mỗi thành viên train mô hình của mình trên `goi_y_train_con`, chọn tham số (M1 chọn `C`; M2, M3 chọn số epoch) trên `goi_y_val`.
+2. **Chọn ngưỡng đếm:** ngưỡng tin cậy của **cả ba** được chọn bằng cùng một lệnh (`danh_gia.py chon_nguong`) trên `goi_y_val`, theo MAE đếm, không dùng ngưỡng mặc định. Lệnh này từ chối nếu val có ảnh test.
+3. **Mô hình cuối:** giữ mô hình đã train trên `goi_y_train_con`, hoặc train lại trên toàn bộ `pio_train` với đúng tham số đã chọn. Cả nhóm chọn một cách và áp dụng giống nhau cho cả ba.
+4. **Đánh giá:** chạy cả ba đúng một lần trên test, chấm bằng cùng một script. Không quay lại chỉnh tham số sau khi đã xem kết quả test.
 
 Máy nhóm: RTX 4050 6 GB, RAM 16 GB. Chỉ chạy một việc nặng mỗi lúc.
 
@@ -110,7 +119,7 @@ Mỗi thành viên tự cài đặt mô hình của mình. Các tham số dướ
 | Thí nghiệm | Nội dung | Mô hình |
 | --- | --- | --- |
 | **E1 – Trong miền** | Train PIO, test PIO | M1, M2, M3 |
-| **E2 – Chéo chuồng** | Train chuồng P (385 ảnh chuồng P trong tập train; cần val thì tự tách từ đó), test toàn bộ chuồng C (1.005 ảnh) | M3 |
+| **E2 – Chéo chuồng** | Train chuồng P (385 ảnh chuồng P trong tập train; val tách từ chính 385 ảnh này, không dùng `goi_y_val` vì có ảnh chuồng C), test toàn bộ chuồng C (1.005 ảnh) | M3 |
 | **E4 – Theo nhóm** | Mật độ (≤ 100, 101–300, trên 300 con), chuồng, tuần tuổi | M1, M2, M3 |
 | **E5 – Vùng chuồng trống** | Vùng 320×320 không có gà cắt từ ảnh test; tỉ lệ vùng bị báo nhầm. Chỉ 103/231 ảnh test có vùng trống đủ lớn | M1, M2, M3 |
 | **E6 – Bỏ từng kỹ thuật** | Có/không tăng cường màu; có/không CLAHE | M3 |
@@ -135,11 +144,13 @@ M2 khi đó mới chạy 2 epoch nên chưa hội tụ. Tác giả PIO báo YOLO
 
 ### 8.2. Tham số và ngưỡng đã chọn (điền từ `ket_qua/tham_so.json`)
 
-| Mô hình | Cách tách val | Mô hình cuối train trên | Tham số | Ngưỡng | MAE val |
-| --- | --- | --- | --- | --- | --- |
-| M1 |  |  | `C` = |  |  |
-| M2 |  |  | Epoch = |  |  |
-| M3 |  |  | Epoch = |  |  |
+Cả ba chọn tham số và ngưỡng trên `goi_y_val` (190 ảnh).
+
+| Mô hình | Mô hình cuối train trên | Tham số | Ngưỡng | MAE val |
+| --- | --- | --- | --- | --- |
+| M1 |  | `C` = |  |  |
+| M2 |  | Epoch = |  |  |
+| M3 |  | Epoch = |  |  |
 
 ### 8.3. Bảng kết quả chính trên test (điền sau khi chạy, `danh_gia.py tong_hop`)
 

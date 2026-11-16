@@ -78,22 +78,25 @@ Dự phòng khi không lấy được từ Drive: thành viên làm theo đúng 
 | 1. Dọn nhãn (`don_nhan`) | Xóa `labels/train/classes.txt` (file thừa) và hai file `.cache` cũ (lưu đường dẫn trên máy tác giả); bỏ 5 khung có chiều rộng 0 (lỗi gán nhãn); viết lại `dataset.yaml` (đường dẫn gốc là `/app/data` của tác giả). Ảnh không bị sửa | 327.288 → 327.283 khung |
 | 2. Thống kê từng ảnh | `original_scripts/pio_audit.py`: kích thước ảnh, số con, chuồng, tuần | `pio_rows.json` |
 | 3. Tìm ảnh trùng | MD5 từng ảnh; `original_scripts/pio_dups.py` | 122 nhóm ảnh trùng hệt; 59/452 ảnh `val` gốc trùng ảnh `train` gốc, nên không dùng cách chia có sẵn |
-| 4. Chia train/test theo nhóm ảnh | `original_scripts/make_split_2buoc.py`: gom ảnh trùng MD5 hoặc tương quan ảnh xám 64×36 trên 0,85 thành nhóm (1.015 nhóm), cả nhóm luôn vào cùng một tập. Tách 15% làm test (seed 0), phân tầng theo chuồng–tuần. Ảnh `K` chỉ vào train. Script cũng tách thêm 15% của train làm val gợi ý (seed 1) | `split_2buoc.json` (cột `buoc1`: train/test; cột `buoc2`: val gợi ý). Tương quan lớn nhất test–train 0,850 |
+| 4. Chia train/test theo nhóm ảnh | `original_scripts/make_split_2buoc.py`: gom ảnh trùng MD5 hoặc tương quan ảnh xám 64×36 trên 0,85 thành nhóm (1.015 nhóm), cả nhóm luôn vào cùng một tập. Tách 15% làm test (seed 0), phân tầng theo chuồng–tuần. Ảnh `K` chỉ vào train. Sau đó tách tiếp 15% của train làm val chung (seed 1), cùng cách gom nhóm và phân tầng | `split_2buoc.json` (cột `buoc1`: train/test; cột `buoc2`: train/val/test). Tương quan lớn nhất test–train 0,850 |
 | 5. Tạo danh sách (`danh_sach`) | Đọc `split_2buoc.json` | Các file `splits/*.txt` |
 
 Bước 2–4 đã làm xong, kết quả nằm trong `splits/`. Không chạy lại bước 4, vì chia lại thì test thay đổi và kết quả không so được với bài 2. Các script trong `original_scripts/` nhận đường dẫn qua tham số dòng lệnh, xem dòng đầu mỗi file.
 
 ## Các tập (tạo bằng `danh_sach`)
 
-Phần chung chỉ chia **train/test**. Ai cần val thì tự tách từ train (xem [pipeline/README.md](pipeline/README.md)).
+Ban đầu dữ liệu chỉ chia **train/test** (85/15), và val được tách từ bên trong phần train. Như vậy mô hình nào không cần val vẫn học được toàn bộ phần train. Cả ba mô hình đều cần val (M1 chọn `C`, M2 và M3 chọn số epoch, cả ba chọn ngưỡng đếm), nên **cả nhóm dùng chung một val** là `goi_y_val`. Ba mô hình cùng train, cùng val, cùng test thì kết quả mới so được với nhau. Không ai tự tách val khác.
 
-| File | Dùng để | Số ảnh | Số con |
-| --- | --- | --- | --- |
-| `pio_train.txt` | **Train** (85%) | 1.256 | 277.024 |
-| `pio_test.txt` | **Test** (15%), **chỉ chạy một lần** | 231 | 50.259 |
-| `goi_y_train_con.txt`, `goi_y_val.txt` | *Không bắt buộc:* một cách tách val từ train đã làm sẵn, theo nhóm ảnh gần giống nên không lọt ảnh trùng vào val | 1.066, 190 | 237.030, 39.994 |
-| `e2_train.txt` | E2: train trên chuồng P (phần nằm trong `pio_train`) | 385 | 23.331 |
-| `e2_test.txt` | E2: test trên toàn bộ chuồng C | 1.005 | 292.888 |
+| File | Dùng để | Số ảnh | Số con | Tỉ lệ trên toàn bộ |
+| --- | --- | --- | --- | --- |
+| `goi_y_train_con.txt` | **Train** chung của cả ba mô hình | 1.066 | 237.030 | 71,7% |
+| `goi_y_val.txt` | **Val** chung: chọn `C`, số epoch, ngưỡng đếm | 190 | 39.994 | 12,8% |
+| `pio_test.txt` | **Test**, **chỉ chạy một lần** | 231 | 50.259 | 15,5% |
+| `pio_train.txt` | Toàn bộ phần train (= train + val). Dùng khi train lại mô hình cuối sau khi đã chọn tham số, nếu nhóm chọn cách đó | 1.256 | 277.024 | 84,5% |
+| `e2_train.txt` | E2: train trên chuồng P (phần nằm trong `pio_train`). Val của E2 tách từ đây, không dùng `goi_y_val` vì có ảnh chuồng C | 385 | 23.331 | |
+| `e2_test.txt` | E2: test trên toàn bộ chuồng C | 1.005 | 292.888 | |
+
+Tên file vẫn có chữ `goi_y` (gợi ý) vì cách chia đã khóa. Đổi tên thì phải sửa cả phần chung.
 
 Số con mỗi ảnh: train từ 1 đến 981 (trung vị 183), test từ 27 đến 1.151 (trung vị 155). Khi dự đoán phải cho phép ít nhất 1.500 khung mỗi ảnh.
 
