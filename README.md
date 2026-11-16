@@ -92,7 +92,7 @@ Ban đầu dữ liệu chỉ chia **train/test** (85/15), và val được tách
 | `goi_y_train_con.txt` | **Train** chung của cả ba mô hình | 1.066 | 237.030 | 71,7% |
 | `goi_y_val.txt` | **Val** chung: chọn `C`, số epoch, ngưỡng đếm | 190 | 39.994 | 12,8% |
 | `pio_test.txt` | **Test**, **chỉ chạy một lần** | 231 | 50.259 | 15,5% |
-| `pio_train.txt` | Toàn bộ phần train (= train + val). Dùng khi train lại mô hình cuối sau khi đã chọn tham số, nếu nhóm chọn cách đó | 1.256 | 277.024 | 84,5% |
+| `pio_train.txt` | Toàn bộ phần train (= train + val). Không dùng để train; chỉ để kiểm tra val nằm trong phần train và tính ngưỡng ảnh tối/mờ | 1.256 | 277.024 | 84,5% |
 | `e2_train.txt` | E2: train trên chuồng P (phần nằm trong `pio_train`). Val của E2 tách từ đây, không dùng `goi_y_val` vì có ảnh chuồng C | 385 | 23.331 | |
 | `e2_test.txt` | E2: test trên toàn bộ chuồng C | 1.005 | 292.888 | |
 

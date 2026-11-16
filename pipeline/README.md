@@ -33,7 +33,7 @@ Viết code của mình trong `pipeline/`, đặt tên bắt đầu bằng mã m
 
 - Tỉ lệ trên toàn bộ dữ liệu: train/val/test khoảng 72/13/15. Val được tách theo nhóm ảnh gần giống (giống cách tách test), phân đều theo chuồng–tuần, nên không có ảnh gần trùng nằm ở cả train và val. Không ai tự tách val khác: val khác nhau thì kết quả ba mô hình không so được với nhau. Tên file vẫn có chữ `goi_y` vì cách chia đã khóa, đổi tên sẽ phải sửa cả phần chung.
 - **Không dùng ảnh test** cho bất cứ việc gì trước bước test cuối: không train, không chọn tham số, không xem thử.
-- Mô hình cuối cùng (dùng để test) train trên `goi_y_train_con`, hoặc train lại trên toàn bộ `pio_train` với đúng tham số đã chọn trên val. Cả nhóm chọn **một** cách, áp dụng giống nhau cho cả ba mô hình và ghi trong báo cáo.
+- Mô hình cuối cùng (dùng để test) là mô hình đã train trên `goi_y_train_con` với tham số tốt nhất trên val (M2, M3: trọng số của epoch tốt nhất). Không train lại, cả ba mô hình làm giống nhau.
 - Nhãn: `C.doc_gt(anh)` trả về khung thật dạng pixel `[x1, y1, x2, y2]`. Nếu thư viện tự đọc file nhãn YOLO (ví dụ ultralytics), gọi `C.kiem_tra_da_don(danh_sach)` trước khi train để chắc nhãn đã dọn.
 
 ### Định dạng file dự đoán (bắt buộc)

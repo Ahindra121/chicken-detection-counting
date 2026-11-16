@@ -61,7 +61,7 @@ Không có bước xử lý ảnh riêng (không thu nhỏ trước, không ch�
 
 1. **Train:** mỗi thành viên train mô hình của mình trên `goi_y_train_con`, chọn tham số (M1 chọn `C`; M2, M3 chọn số epoch) trên `goi_y_val`.
 2. **Chọn ngưỡng đếm:** ngưỡng tin cậy của **cả ba** được chọn bằng cùng một lệnh (`danh_gia.py chon_nguong`) trên `goi_y_val`, theo MAE đếm, không dùng ngưỡng mặc định. Lệnh này từ chối nếu val có ảnh test.
-3. **Mô hình cuối:** giữ mô hình đã train trên `goi_y_train_con`, hoặc train lại trên toàn bộ `pio_train` với đúng tham số đã chọn. Cả nhóm chọn một cách và áp dụng giống nhau cho cả ba.
+3. **Mô hình cuối:** là mô hình đã train trên `goi_y_train_con` với tham số tốt nhất trên val (M2, M3: trọng số của epoch tốt nhất). Không train lại.
 4. **Đánh giá:** chạy cả ba đúng một lần trên test, chấm bằng cùng một script. Không quay lại chỉnh tham số sau khi đã xem kết quả test.
 
 Máy nhóm: RTX 4050 6 GB, RAM 16 GB. Chỉ chạy một việc nặng mỗi lúc.
@@ -144,13 +144,13 @@ M2 khi đó mới chạy 2 epoch nên chưa hội tụ. Tác giả PIO báo YOLO
 
 ### 8.2. Tham số và ngưỡng đã chọn (điền từ `ket_qua/tham_so.json`)
 
-Cả ba chọn tham số và ngưỡng trên `goi_y_val` (190 ảnh).
+Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi_y_val` (190 ảnh).
 
-| Mô hình | Mô hình cuối train trên | Tham số | Ngưỡng | MAE val |
-| --- | --- | --- | --- | --- |
-| M1 |  | `C` = |  |  |
-| M2 |  | Epoch = |  |  |
-| M3 |  | Epoch = |  |  |
+| Mô hình | Tham số | Ngưỡng | MAE val |
+| --- | --- | --- | --- |
+| M1 | `C` = |  |  |
+| M2 | Epoch = |  |  |
+| M3 | Epoch = |  |  |
 
 ### 8.3. Bảng kết quả chính trên test (điền sau khi chạy, `danh_gia.py tong_hop`)
 
