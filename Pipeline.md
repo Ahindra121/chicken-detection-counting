@@ -70,11 +70,11 @@ Máy nhóm: RTX 4050 6 GB, RAM 16 GB. Chỉ chạy một việc nặng mỗi lú
 
 | Bước | Việc |
 | --- | --- |
-| B1 | Nhận ảnh (.jpg, .png) hoặc cả thư mục |
+| B1 | Nhận ảnh (.jpg, .png) hoặc cả thư mục; chọn mô hình (`M1`, `M2`, `M3`, mặc định `M3`; mô hình chưa có trọng số/ngưỡng bị vô hiệu hóa) |
 | B2 | Kiểm tra ảnh quá tối (độ sáng trung bình) hoặc quá mờ (phương sai Laplacian). Ngưỡng = 80% giá trị nhỏ nhất trên tập train, nên không chặn nhầm ảnh hợp lệ |
-| B3 | Phát hiện trên nguyên ảnh, không chia ô |
-| B4 | Giữ khung có độ tin cậy từ ngưỡng đã chọn trên val trở lên |
-| B5 | Vẽ khung, số gà = số khung; xuất JSON và CSV |
+| B3 | Phát hiện trên nguyên ảnh, không chia ô (chỉ nạp một mô hình tại một thời điểm để tránh tràn VRAM) |
+| B4 | Giữ khung có độ tin cậy từ ngưỡng đã chọn trên val (`tham_so.json`) trở lên; trên demo hỗ trợ thanh trượt để thử đổi ngưỡng trực tiếp |
+| B5 | Vẽ khung mảnh (mặc định ẩn chữ độ tin cậy để tránh che gà ở ảnh đông, có tùy chọn bật nếu cần), số gà = số khung; xuất JSON và CSV kèm độ tin cậy |
 
 ## 6. Ba mô hình
 

@@ -111,4 +111,9 @@ python pipeline/danh_gia.py tong_hop
 
 ## Demo
 
-Làm sau khi có kết quả, dùng mô hình tốt nhất. Ngưỡng kiểm tra ảnh quá tối/quá mờ đã tính sẵn trên ảnh `pio_train`, nằm trong `tham_so.json` mục `anh` (độ sáng trung bình < `toi` hoặc phương sai Laplacian < `mo` thì báo lỗi, ảnh resize về rộng 960 trước khi tính).
+Làm sau khi có kết quả (giao diện Gradio chạy cục bộ).
+
+- **Chọn mô hình (`m1` / `m2` / `m3`):** cho phép chọn 1 trong 3 mô hình để so sánh trực tiếp trên cùng ảnh, mặc định chọn mô hình tốt nhất (`m3`). Hệ thống tự kiểm tra file trọng số trong `ket_qua/trong_so/` và ngưỡng trong `tham_so.json`; mô hình nào chưa train xong (thiếu trọng số hoặc ngưỡng) sẽ bị vô hiệu hóa trên giao diện. Chỉ nạp một mô hình tại một thời điểm để tránh tràn VRAM 6 GB.
+- **Ngưỡng và hiển thị:** mặc định dùng đúng `nguong` đã chọn trên val của mô hình đang chọn trong `tham_so.json` (kèm thanh trượt để thử kéo đổi ngưỡng trực tiếp). Khi vẽ lên ảnh chỉ vẽ khung mảnh và ẩn chữ độ tin cậy mặc định (tránh che khuất gà ở ảnh đông tới hàng trăm con, có tùy chọn bật khi cần); file JSON và CSV tải về vẫn ghi đầy đủ tọa độ và độ tin cậy từng khung.
+- **Kiểm tra ảnh đầu vào:** ngưỡng kiểm tra ảnh quá tối/quá mờ đã tính sẵn trên ảnh `pio_train`, nằm trong `tham_so.json` mục `anh` (độ sáng trung bình < `toi` hoặc phương sai Laplacian < `mo` thì báo lỗi, ảnh resize về rộng 960 trước khi tính).
+- **Quy ước cho code mô hình:** mỗi file trong `pipeline/` (`m1_*`, `m2_*`, `m3_*`) nên tách sẵn hàm dự đoán nhận 1 ảnh và trả về `(boxes, scores)` đúng định dạng pixel ảnh gốc để Demo gọi thống nhất.
