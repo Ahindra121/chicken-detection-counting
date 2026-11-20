@@ -1,0 +1,223 @@
+m2_train: train goi_y_train_con 1066 anh, val 190 anh, 20 epoch, canh ngan 540, cuda
+  ep 1 it 0/533 loss 4.554 oom 0 11.0s
+  ep 1 it 100/533 loss 1.310 oom 0 39.2s
+  ep 1 it 200/533 loss 1.071 oom 0 72.4s
+  ep 1 it 300/533 loss 0.959 oom 0 106.4s
+  ep 1 it 400/533 loss 0.890 oom 0 139.3s
+  ep 1 it 500/533 loss 0.843 oom 0 172.0s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 1/20 loss 0.830 oom 0 182.6s vram 2.7GB | val mAP50 0.843 mAP50-95 0.482 (tot nhat)
+  ep 2 it 0/533 loss 0.579 oom 0 1.4s
+  ep 2 it 100/533 loss 0.615 oom 0 33.6s
+  ep 2 it 200/533 loss 0.604 oom 0 66.1s
+  ep 2 it 300/533 loss 0.595 oom 0 98.3s
+  ep 2 it 400/533 loss 0.591 oom 0 130.6s
+  ep 2 it 500/533 loss 0.586 oom 0 162.8s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 2/20 loss 0.589 oom 0 173.4s vram 2.9GB | val mAP50 0.866 mAP50-95 0.520 (tot nhat)
+  ep 3 it 0/533 loss 0.663 oom 0 1.5s
+  ep 3 it 100/533 loss 0.575 oom 0 33.4s
+  ep 3 it 200/533 loss 0.562 oom 0 65.0s
+  ep 3 it 300/533 loss 0.556 oom 0 96.6s
+  ep 3 it 400/533 loss 0.551 oom 0 128.8s
+  ep 3 it 500/533 loss 0.548 oom 0 160.9s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 3/20 loss 0.546 oom 0 171.5s vram 3.1GB | val mAP50 0.855 mAP50-95 0.517
+  ep 4 it 0/533 loss 0.519 oom 0 1.6s
+  ep 4 it 100/533 loss 0.523 oom 0 33.1s
+  ep 4 it 200/533 loss 0.528 oom 0 66.1s
+  ep 4 it 300/533 loss 0.518 oom 0 97.9s
+  ep 4 it 400/533 loss 0.516 oom 0 130.4s
+  ep 4 it 500/533 loss 0.514 oom 0 162.8s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 4/20 loss 0.514 oom 0 173.2s vram 3.1GB | val mAP50 0.883 mAP50-95 0.540 (tot nhat)
+  ep 5 it 0/533 loss 0.468 oom 0 1.4s
+  ep 5 it 100/533 loss 0.501 oom 0 33.8s
+  ep 5 it 200/533 loss 0.497 oom 0 65.7s
+  ep 5 it 300/533 loss 0.500 oom 0 97.4s
+  ep 5 it 400/533 loss 0.500 oom 0 129.7s
+  ep 5 it 500/533 loss 0.498 oom 0 162.3s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 5/20 loss 0.499 oom 0 172.9s vram 3.1GB | val mAP50 0.888 mAP50-95 0.536
+  ep 6 it 0/533 loss 0.549 oom 0 1.5s
+  ep 6 it 100/533 loss 0.493 oom 0 34.0s
+  ep 6 it 200/533 loss 0.491 oom 0 67.3s
+  ep 6 it 300/533 loss 0.490 oom 0 100.0s
+  ep 6 it 400/533 loss 0.486 oom 0 132.5s
+  ep 6 it 500/533 loss 0.486 oom 0 164.8s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 6/20 loss 0.484 oom 0 175.8s vram 3.1GB | val mAP50 0.865 mAP50-95 0.542 (tot nhat)
+  ep 7 it 0/533 loss 0.486 oom 0 1.4s
+  ep 7 it 100/533 loss 0.459 oom 0 33.3s
+  ep 7 it 200/533 loss 0.471 oom 0 65.1s
+  ep 7 it 300/533 loss 0.476 oom 0 97.3s
+  ep 7 it 400/533 loss 0.468 oom 0 129.8s
+  ep 7 it 500/533 loss 0.469 oom 0 162.4s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 7/20 loss 0.467 oom 0 173.2s vram 3.1GB | val mAP50 0.876 mAP50-95 0.536
+  ep 8 it 0/533 loss 0.366 oom 0 1.4s
+  ep 8 it 100/533 loss 0.443 oom 0 34.3s
+  ep 8 it 200/533 loss 0.455 oom 0 66.6s
+  ep 8 it 300/533 loss 0.456 oom 0 98.9s
+  ep 8 it 400/533 loss 0.460 oom 0 131.2s
+  ep 8 it 500/533 loss 0.460 oom 0 162.5s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 8/20 loss 0.463 oom 0 172.5s vram 3.1GB | val mAP50 0.892 mAP50-95 0.552 (tot nhat)
+  ep 9 it 0/533 loss 0.672 oom 0 1.4s
+  ep 9 it 100/533 loss 0.454 oom 0 33.7s
+  ep 9 it 200/533 loss 0.452 oom 0 65.6s
+  ep 9 it 300/533 loss 0.454 oom 0 97.6s
+  ep 9 it 400/533 loss 0.454 oom 0 129.0s
+  ep 9 it 500/533 loss 0.455 oom 0 161.0s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 9/20 loss 0.456 oom 0 171.1s vram 3.1GB | val mAP50 0.885 mAP50-95 0.563 (tot nhat)
+  ep 10 it 0/533 loss 0.410 oom 0 1.5s
+  ep 10 it 100/533 loss 0.440 oom 0 33.0s
+  ep 10 it 200/533 loss 0.447 oom 0 66.6s
+  ep 10 it 300/533 loss 0.448 oom 0 99.8s
+  ep 10 it 400/533 loss 0.449 oom 0 133.8s
+  ep 10 it 500/533 loss 0.451 oom 0 165.6s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 10/20 loss 0.450 oom 0 175.9s vram 3.1GB | val mAP50 0.875 mAP50-95 0.545
+  ep 11 it 0/533 loss 0.474 oom 0 1.5s
+  ep 11 it 100/533 loss 0.470 oom 0 34.9s
+  ep 11 it 200/533 loss 0.453 oom 0 67.6s
+  ep 11 it 300/533 loss 0.445 oom 0 100.3s
+  ep 11 it 400/533 loss 0.442 oom 0 133.3s
+  ep 11 it 500/533 loss 0.446 oom 0 166.1s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 11/20 loss 0.445 oom 0 176.7s vram 3.1GB | val mAP50 0.895 mAP50-95 0.552
+  ep 12 it 0/533 loss 0.194 oom 0 1.2s
+  ep 12 it 100/533 loss 0.446 oom 0 33.2s
+  ep 12 it 200/533 loss 0.440 oom 0 65.2s
+  ep 12 it 300/533 loss 0.441 oom 0 99.0s
+  ep 12 it 400/533 loss 0.436 oom 0 131.1s
+  ep 12 it 500/533 loss 0.437 oom 0 163.4s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 12/20 loss 0.435 oom 0 174.0s vram 3.1GB | val mAP50 0.895 mAP50-95 0.578 (tot nhat)
+  ep 13 it 0/533 loss 0.467 oom 0 1.5s
+  ep 13 it 100/533 loss 0.439 oom 0 34.6s
+  ep 13 it 200/533 loss 0.435 oom 0 67.0s
+  ep 13 it 300/533 loss 0.429 oom 0 98.7s
+  ep 13 it 400/533 loss 0.433 oom 0 130.8s
+  ep 13 it 500/533 loss 0.432 oom 0 163.9s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 13/20 loss 0.431 oom 0 174.6s vram 3.1GB | val mAP50 0.887 mAP50-95 0.579 (tot nhat)
+  ep 14 it 0/533 loss 0.447 oom 0 1.4s
+  ep 14 it 100/533 loss 0.420 oom 0 33.0s
+  ep 14 it 200/533 loss 0.428 oom 0 65.1s
+  ep 14 it 300/533 loss 0.435 oom 0 97.2s
+  ep 14 it 400/533 loss 0.429 oom 0 129.3s
+  ep 14 it 500/533 loss 0.430 oom 0 161.8s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 14/20 loss 0.429 oom 0 172.4s vram 3.1GB | val mAP50 0.895 mAP50-95 0.568
+  ep 15 it 0/533 loss 0.374 oom 0 1.4s
+  ep 15 it 100/533 loss 0.396 oom 0 34.1s
+  ep 15 it 200/533 loss 0.398 oom 0 67.1s
+  ep 15 it 300/533 loss 0.401 oom 0 99.5s
+  ep 15 it 400/533 loss 0.399 oom 0 131.4s
+  ep 15 it 500/533 loss 0.396 oom 0 163.3s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 15/20 loss 0.396 oom 0 173.6s vram 3.1GB | val mAP50 0.897 mAP50-95 0.580 (tot nhat)
+  ep 16 it 0/533 loss 0.661 oom 0 1.2s
+  ep 16 it 100/533 loss 0.386 oom 0 31.5s
+  ep 16 it 200/533 loss 0.391 oom 0 60.4s
+  ep 16 it 300/533 loss 0.394 oom 0 89.1s
+  ep 16 it 400/533 loss 0.391 oom 0 117.9s
+  ep 16 it 500/533 loss 0.388 oom 0 146.9s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 16/20 loss 0.390 oom 0 156.6s vram 3.1GB | val mAP50 0.895 mAP50-95 0.580 (tot nhat)
+  ep 17 it 0/533 loss 0.425 oom 0 1.0s
+  ep 17 it 100/533 loss 0.390 oom 0 30.3s
+  ep 17 it 200/533 loss 0.389 oom 0 60.0s
+  ep 17 it 300/533 loss 0.381 oom 0 89.5s
+  ep 17 it 400/533 loss 0.382 oom 0 122.4s
+  ep 17 it 500/533 loss 0.385 oom 0 154.3s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 17/20 loss 0.385 oom 0 163.7s vram 3.1GB | val mAP50 0.896 mAP50-95 0.584 (tot nhat)
+  ep 18 it 0/533 loss 0.332 oom 0 1.3s
+  ep 18 it 100/533 loss 0.382 oom 0 31.1s
+  ep 18 it 200/533 loss 0.389 oom 0 61.7s
+  ep 18 it 300/533 loss 0.392 oom 0 90.9s
+  ep 18 it 400/533 loss 0.390 oom 0 120.0s
+  ep 18 it 500/533 loss 0.386 oom 0 148.6s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 18/20 loss 0.385 oom 0 157.5s vram 3.1GB | val mAP50 0.888 mAP50-95 0.585 (tot nhat)
+  ep 19 it 0/533 loss 0.403 oom 0 0.9s
+  ep 19 it 100/533 loss 0.392 oom 0 29.1s
+  ep 19 it 200/533 loss 0.384 oom 0 57.3s
+  ep 19 it 300/533 loss 0.382 oom 0 85.5s
+  ep 19 it 400/533 loss 0.381 oom 0 113.7s
+  ep 19 it 500/533 loss 0.380 oom 0 141.8s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 19/20 loss 0.381 oom 0 150.7s vram 3.1GB | val mAP50 0.895 mAP50-95 0.585
+  ep 20 it 0/533 loss 0.238 oom 0 1.0s
+  ep 20 it 100/533 loss 0.387 oom 0 29.1s
+  ep 20 it 200/533 loss 0.388 oom 0 57.0s
+  ep 20 it 300/533 loss 0.382 oom 0 85.2s
+  ep 20 it 400/533 loss 0.379 oom 0 113.7s
+  ep 20 it 500/533 loss 0.379 oom 0 142.3s
+  du doan 0/190
+  du doan 50/190
+  du doan 100/190
+  du doan 150/190
+EPOCH 20/20 loss 0.381 oom 0 151.2s vram 3.1GB | val mAP50 0.895 mAP50-95 0.584
+Da luu d:\CV_chicken\ket_qua\trong_so\m2\m2_train_last.pt
+tham_so.json m2_train {'epoch': 18, 'trong_so': 'ket_qua/trong_so/m2/m2_train_best.pt', 'ds_train': 'goi_y_train_con', 'val': 'goi_y_val', 'min_size': 540, 'batch': 2, 'epochs_da_chay': 20, 'val_mAP50_95': 0.5854}

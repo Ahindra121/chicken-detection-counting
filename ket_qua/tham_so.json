@@ -6,6 +6,21 @@
         "net_min": 545.5147699644405,
         "so_anh": 1256
     },
+    "m2_train": {
+        "epoch": 18,
+        "trong_so": "ket_qua/trong_so/m2/m2_train_best.pt",
+        "ds_train": "goi_y_train_con",
+        "val": "goi_y_val",
+        "min_size": 540,
+        "batch": 2,
+        "epochs_da_chay": 20,
+        "val_mAP50_95": 0.5854
+    },
+    "m2": {
+        "nguong": 0.6513386138466289,
+        "mae_val": 24.63157894736842,
+        "du_doan_val": "m2_chinh_goi_y_val.json"
+    },
     "m3_train": {
         "epoch": 56,
         "trong_so": "ket_qua/trong_so/m3/m3_chinh_best.pt",

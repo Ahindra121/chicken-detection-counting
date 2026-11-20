@@ -149,7 +149,7 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 | Mô hình | Tham số | Ngưỡng | MAE val |
 | --- | --- | --- | --- |
 | M1 | `C` = |  |  |
-| M2 | Epoch = |  |  |
+| M2 | Epoch = 18 (chạy 20, mAP50–95 val 0,585) | 0,651 | 24,63 |
 | M3 | Epoch = 56 | 0,381 | 12,54 |
 
 ### 8.3. Bảng kết quả chính trên test (điền sau khi chạy, `danh_gia.py tong_hop`)
@@ -157,7 +157,7 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 | Mô hình | mAP50 | mAP50–95 | Precision | Recall | MAE | MAPE | Độ lệch | Vùng trống báo nhầm | Giây/ảnh |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M1 · HOG + SVM |  |  |  |  |  |  |  |  |  |
-| M2 · Faster R-CNN |  |  |  |  |  |  |  |  |  |
+| M2 · Faster R-CNN | 0,880 | 0,571 | 0,930 | 0,866 | 28,58 | 10,3% | −14,90 | 1,0% (1/103) | 0,091 |
 | M3 · YOLOv8n | 0,955 | 0,671 | 0,932 | 0,936 | 11,77 | 5,96% | +0,89 | 1,0% (1/103) | 0,048* |
 
 *\* Tốc độ M3 hiện đo trên GPU Colab; sẽ chạy lại dự đoán `pio_test` trên cùng máy chung với M1, M2 để so sánh tốc độ cùng phần cứng.*
@@ -167,7 +167,7 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 | | MAE ≤ 100 con | MAE 101–300 | MAE trên 300 | MAE chuồng C | MAE chuồng P |
 | --- | --- | --- | --- | --- | --- |
 | M1 |  |  |  |  |  |
-| M2 |  |  |  |  |  |
+| M2 | 7,86 | 13,39 | 86,56 | 41,37 | 3,50 |
 | M3 | 4,12 | 11,37 | 25,31 | 16,42 | 2,65 |
 
 | E2 (M3) | mAP50 | MAE | MAPE |
@@ -187,7 +187,7 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 - **Chỉ có gà thịt lông trắng trong chuồng công nghiệp.** Mô hình chưa được kiểm tra với gà màu, gà ta hay khu nuôi ngoài trời. Lần chạy thử cho thấy mô hình train chỉ trên PIO gần như không nhận ra gà màu (AP50 0,008 trên Chicks4FreeID); bài 2 xử lý phần này.
 - **Không train với ảnh nền,** nên chưa đo và chưa giảm báo nhầm trên ảnh không liên quan (ví dụ ảnh con mèo). Lần chạy thử: mô hình chỉ PIO báo nhầm trên 52% ảnh COCO.
 - **PIO không tách được theo camera,** nên kết quả E1 có thể cao hơn khi gặp chuồng mới; E2 đo rủi ro này.
-- **Chuồng cực đông:** gà che nhau nên vẫn đếm thiếu.
+- **Chuồng cực đông:** gà che nhau nên vẫn đếm thiếu. M2 trên ảnh trên 300 con có MAE 86,56, đếm thiếu trung bình 80 con mỗi ảnh (Recall 0,796). Nặng nhất là chuồng C tuần 1: MAE 131,00, Recall 0,707. Có thể do M2 thu ảnh về cạnh ngắn 540, gà tuần 1 chỉ còn khoảng 15–20 px; chưa thử để xác nhận.
 - **Chưa có ảnh chuồng trống nguyên khung;** chỉ đo bằng vùng cắt, và chỉ 103/231 ảnh test có vùng trống đủ lớn.
 - **Chỉ có ảnh từ trên xuống;** ảnh chụp ngang nằm ngoài phạm vi.
 
