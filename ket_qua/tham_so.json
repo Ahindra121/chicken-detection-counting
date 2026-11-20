@@ -1,9 +1,128 @@
 {
- "anh": {
-  "toi": 58.61366975308643,
-  "mo": 436.4118159715524,
-  "sang_min": 73.26708719135803,
-  "net_min": 545.5147699644405,
-  "so_anh": 1256
- }
+    "anh": {
+        "toi": 58.61366975308643,
+        "mo": 436.4118159715524,
+        "sang_min": 73.26708719135803,
+        "net_min": 545.5147699644405,
+        "so_anh": 1256
+    },
+    "m3_train": {
+        "epoch": 56,
+        "trong_so": "ket_qua/trong_so/m3/m3_chinh_best.pt",
+        "ds_train": "goi_y_train_con",
+        "val": "goi_y_val",
+        "so_anh_train": 1066,
+        "so_anh_val": 190,
+        "imgsz": 960,
+        "batch": 6,
+        "iou": 0.6,
+        "max_det": 1500,
+        "conf_du_doan": 0.01,
+        "color_aug": true,
+        "clahe": false,
+        "epochs_da_chay": 60,
+        "val_mAP50": 0.9598,
+        "val_mAP50_95": 0.6828,
+        "val_yolo_mAP50": 0.9655,
+        "val_yolo_mAP50_95": 0.6855,
+        "ultralytics": "8.4.212",
+        "git_commit": "2f5e120",
+        "seed": 0
+    },
+    "m3": {
+        "nguong": 0.38100001215934753,
+        "mae_val": 12.536842105263158,
+        "du_doan_val": "m3_chinh_goi_y_val.json"
+    },
+    "m3_e2_train": {
+        "epoch": 48,
+        "trong_so": "ket_qua/trong_so/m3/m3_e2_best.pt",
+        "ds_train": "m3_e2_train",
+        "val": "m3_e2_val",
+        "so_anh_train": 323,
+        "so_anh_val": 60,
+        "imgsz": 960,
+        "batch": 6,
+        "iou": 0.6,
+        "max_det": 1500,
+        "conf_du_doan": 0.01,
+        "color_aug": true,
+        "clahe": false,
+        "epochs_da_chay": 60,
+        "val_mAP50": 0.966,
+        "val_mAP50_95": 0.7008,
+        "val_yolo_mAP50": 0.9717,
+        "val_yolo_mAP50_95": 0.7046,
+        "ultralytics": "8.4.212",
+        "git_commit": "2f5e120",
+        "seed": 0,
+        "e2_loai_trung_C": {
+            "loai_md5": [
+                "P-W3-V0007.jpg",
+                "P-W4-V0045.jpg"
+            ],
+            "loai_corr": []
+        }
+    },
+    "m3_e2": {
+        "nguong": 0.3970000147819519,
+        "mae_val": 2.033333333333333,
+        "du_doan_val": "m3_e2_chinh_m3_e2_val.json"
+    },
+    "m3_no_color_train": {
+        "epoch": 60,
+        "trong_so": "ket_qua/trong_so/m3/m3_no_color_best.pt",
+        "ds_train": "goi_y_train_con",
+        "val": "goi_y_val",
+        "so_anh_train": 1066,
+        "so_anh_val": 190,
+        "imgsz": 960,
+        "batch": 6,
+        "iou": 0.6,
+        "max_det": 1500,
+        "conf_du_doan": 0.01,
+        "color_aug": false,
+        "clahe": false,
+        "epochs_da_chay": 60,
+        "val_mAP50": 0.9607,
+        "val_mAP50_95": 0.6878,
+        "val_yolo_mAP50": 0.9664,
+        "val_yolo_mAP50_95": 0.6887,
+        "ultralytics": "8.4.212",
+        "git_commit": "2f5e120",
+        "seed": 0
+    },
+    "m3_no_color": {
+        "nguong": 0.3930000066757202,
+        "mae_val": 12.805263157894737,
+        "du_doan_val": "m3_no_color_chinh_goi_y_val.json"
+    },
+    "m3_clahe_train": {
+        "epoch": 60,
+        "trong_so": "ket_qua/trong_so/m3/m3_clahe_best.pt",
+        "ds_train": "goi_y_train_con",
+        "val": "goi_y_val",
+        "so_anh_train": 1066,
+        "so_anh_val": 190,
+        "imgsz": 960,
+        "batch": 6,
+        "iou": 0.6,
+        "max_det": 1500,
+        "conf_du_doan": 0.01,
+        "color_aug": true,
+        "clahe": true,
+        "epochs_da_chay": 60,
+        "val_mAP50": 0.961,
+        "val_mAP50_95": 0.6857,
+        "val_yolo_mAP50": 0.9658,
+        "val_yolo_mAP50_95": 0.6848,
+        "ultralytics": "8.4.212",
+        "git_commit": "2f5e120",
+        "seed": 0
+    },
+    "m3_clahe": {
+        "nguong": 0.3779999911785126,
+        "mae_val": 12.463157894736842,
+        "du_doan_val": "m3_clahe_chinh_goi_y_val.json"
+    }
 }

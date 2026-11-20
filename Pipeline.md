@@ -150,7 +150,7 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 | --- | --- | --- | --- |
 | M1 | `C` = |  |  |
 | M2 | Epoch = |  |  |
-| M3 | Epoch = |  |  |
+| M3 | Epoch = 56 | 0,381 | 12,54 |
 
 ### 8.3. Bảng kết quả chính trên test (điền sau khi chạy, `danh_gia.py tong_hop`)
 
@@ -158,7 +158,9 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M1 · HOG + SVM |  |  |  |  |  |  |  |  |  |
 | M2 · Faster R-CNN |  |  |  |  |  |  |  |  |  |
-| M3 · YOLOv8n |  |  |  |  |  |  |  |  |  |
+| M3 · YOLOv8n | 0,955 | 0,671 | 0,932 | 0,936 | 11,77 | 5,96% | +0,89 | 1,0% (1/103) | 0,048* |
+
+*\* Tốc độ M3 hiện đo trên GPU Colab; sẽ chạy lại dự đoán `pio_test` trên cùng máy chung với M1, M2 để so sánh tốc độ cùng phần cứng.*
 
 ### 8.4. E2 và E4 (điền sau khi chạy)
 
@@ -166,11 +168,19 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 | --- | --- | --- | --- | --- | --- |
 | M1 |  |  |  |  |  |
 | M2 |  |  |  |  |  |
-| M3 |  |  |  |  |  |
+| M3 | 4,12 | 11,37 | 25,31 | 16,42 | 2,65 |
 
 | E2 (M3) | mAP50 | MAE | MAPE |
 | --- | --- | --- | --- |
-| Train P, test C |  |  |  |
+| Train P, test C (epoch 48, ngưỡng 0,397; loại 2 ảnh P trùng MD5 với C) | 0,873 | 48,90 | 17,0% |
+
+### 8.5. E6 – Bỏ từng kỹ thuật (M3 trên `pio_test`)
+
+| Biến thể M3 | Epoch | Ngưỡng | mAP50 | mAP50–95 | MAE | MAPE | Độ lệch | Vùng trống báo nhầm | Giây/ảnh (Colab) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Chính (đủ tăng cường, không CLAHE) | 56 | 0,381 | 0,955 | 0,671 | 11,77 | 5,96% | +0,89 | 1,0% (1/103) | 0,048 |
+| Không tăng cường màu (`hsv=0`) | 60 | 0,393 | 0,956 | 0,677 | 11,11 | 5,81% | +2,47 | 1,0% (1/103) | 0,045 |
+| Có CLAHE (train/val/test) | 60 | 0,378 | 0,956 | 0,672 | 11,21 | 5,87% | +4,61 | 1,9% (2/103) | 0,105 |
 
 ## 9. Hạn chế
 
