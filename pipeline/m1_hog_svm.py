@@ -37,7 +37,7 @@ THAM_SO_HOG = dict(orientations=9, pixels_per_cell=(8, 8), cells_per_block=(2, 2
 THAM_SO_HOG_MAP = dict(orientations=9, pixels_per_cell=(8, 8), cells_per_block=(2, 2),
                        block_norm="L2-Hys", feature_vector=False)
 THU_MUC_TRONG_SO = os.path.join(C.TRONG_SO, "m1")
-DAY_TYLE = np.asarray([0.41 * (1.25 ** k) for k in range(10)], dtype=np.float32)
+DAY_TYLE = np.asarray([0.41 * (1.25 ** k) for k in range(9)], dtype=np.float32)
 BUOC_QUET = 8
 NGUONG_IOU_NMS = 0.30
 NGUONG_SCORE = -np.inf
@@ -111,16 +111,21 @@ def _tao_mau_mot_anh(tham_so):
                 so_mau_duong_da_tao += 2
     so_mau_am_can = ti_le_am * so_mau_duong_da_tao
     so_lan_thu, so_mau_am_da_lay = 0, 0
+    kich_thuoc_am = [max(24, int(round(KICH_THUOC_MIEN * float(t)))) for t in DAY_TYLE]
+    kich_thuoc_am = [k for k in kich_thuoc_am if k <= min(anh.width, anh.height)]
     while so_mau_am_da_lay < so_mau_am_can and so_lan_thu < max(100, so_mau_am_can * 40):
         so_lan_thu += 1
-        if anh.width < KICH_THUOC_MIEN or anh.height < KICH_THUOC_MIEN:
+        if not kich_thuoc_am:
             break
-        x1 = int(rng.integers(0, anh.width - KICH_THUOC_MIEN + 1))
-        y1 = int(rng.integers(0, anh.height - KICH_THUOC_MIEN + 1))
-        hop = np.array([x1, y1, x1 + KICH_THUOC_MIEN, y1 + KICH_THUOC_MIEN], dtype=np.float32)
+        kt = kich_thuoc_am[int(rng.integers(0, len(kich_thuoc_am)))]
+        x1 = int(rng.integers(0, anh.width - kt + 1))
+        y1 = int(rng.integers(0, anh.height - kt + 1))
+        hop = np.array([x1, y1, x1 + kt, y1 + kt], dtype=np.float32)
         if len(nhan_goc) and np.max(tinh_iou_mot(hop, nhan_goc)) >= 0.1:
             continue
-        mien_anh = anh.crop((x1, y1, x1 + KICH_THUOC_MIEN, y1 + KICH_THUOC_MIEN))
+        mien_anh = anh.crop((x1, y1, x1 + kt, y1 + kt))
+        if kt != KICH_THUOC_MIEN:
+            mien_anh = mien_anh.resize((KICH_THUOC_MIEN, KICH_THUOC_MIEN), Image.Resampling.BILINEAR)
         dac_trung.append(trich_dac_trung_hog(mien_anh)); nhan.append(0)
         so_mau_am_da_lay += 1
     if not dac_trung:
@@ -137,7 +142,7 @@ def tao_mau_huan_luyen(ds, so_duong_toi_da=20, ti_le_am=3, bo_sinh_ngau_nhien=No
                        so_luong=SO_LUONG_MAC_DINH, dung_cache=True):
     bo_sinh_ngau_nhien = np.random.default_rng(SEED) if bo_sinh_ngau_nhien is None else bo_sinh_ngau_nhien
     file_cache = os.path.join(
-        C.DU_LIEU, f"m1_mau_khoi_tao_n{len(ds)}_p{so_duong_toi_da}_r{ti_le_am}_s{SEED}.npz"
+        C.DU_LIEU, f"m1_mau_khoi_tao_ms_n{len(ds)}_p{so_duong_toi_da}_r{ti_le_am}_s{SEED}.npz"
     )
     if dung_cache and os.path.isfile(file_cache):
         print(f"  Nap mau khoi tao tu cache: {file_cache}", flush=True)
@@ -254,7 +259,7 @@ def _khai_thac_hnm_mot_anh(tham_so):
     anh = Image.open(C.tuyet_doi(duong_dan)).convert("L")
     nhan_goc = C.doc_gt(duong_dan, *anh.size)
     hop, dac_trung_quet = quet_candidate(
-        anh, day_tyle=(0.75, 1.0, 1.25), buoc=16, gioi_han=so_mau_toi_da_moi_anh * 60
+        anh, day_tyle=DAY_TYLE, buoc=16, gioi_han=so_mau_toi_da_moi_anh * 180
     )
     if len(dac_trung_quet) == 0:
         return np.zeros((0, 1764), dtype=np.float32)
@@ -423,7 +428,7 @@ def huan_luyen(args):
                    ds_train=args.ds_train, ds_val=args.ds_val, kich_thuoc_mien=KICH_THUOC_MIEN,
                    hog=THAM_SO_HOG, so_vong_hnm=args.so_vong_hnm,
                    tyle_min=0.41, tyle_max=2.44, he_so_pyramid=1.25,
-                   day_tyle=DAY_TYLE.tolist(), buoc_quyet=BUOC_QUET, iou_nms=NGUONG_IOU_NMS)
+                   day_tyle=DAY_TYLE.tolist(), buoc_quet=BUOC_QUET, iou_nms=NGUONG_IOU_NMS)
 
 
 # Muc dich: Nap LinearSVC tu file NPZ.
@@ -449,7 +454,7 @@ def tai_mo_hinh(trong_so=None):
     mo_hinh = nap_mo_hinh(duong_dan)
     meta = {
         "trong_so": duong_dan,
-        "buoc": int(tham_so.get("buoc_quyet", BUOC_QUET)),
+        "buoc": int(tham_so.get("buoc_quet", tham_so.get("buoc_quyet", BUOC_QUET))),
         "iou_nms": float(tham_so.get("iou_nms", NGUONG_IOU_NMS)),
     }
     return mo_hinh, meta
