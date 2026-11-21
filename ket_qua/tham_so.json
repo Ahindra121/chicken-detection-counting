@@ -139,5 +139,48 @@
         "nguong": 0.3779999911785126,
         "mae_val": 12.463157894736842,
         "du_doan_val": "m3_clahe_chinh_goi_y_val.json"
+    },
+    "m1_train": {
+        "C": 0.001,
+        "trong_so": "ket_qua/trong_so/m1/m1_C0.001.npz",
+        "ds_train": "goi_y_train_con",
+        "ds_val": "goi_y_val",
+        "kich_thuoc_mien": 64,
+        "hog": {
+            "orientations": 9,
+            "pixels_per_cell": [
+                8,
+                8
+            ],
+            "cells_per_block": [
+                2,
+                2
+            ],
+            "block_norm": "L2-Hys",
+            "feature_vector": true
+        },
+        "so_vong_hnm": 2,
+        "tyle_min": 0.41,
+        "tyle_max": 2.44,
+        "he_so_pyramid": 1.25,
+        "day_tyle": [
+            0.4099999964237213,
+            0.512499988079071,
+            0.640625,
+            0.80078125,
+            1.0009765625,
+            1.251220703125,
+            1.56402587890625,
+            1.9550323486328125,
+            2.4437904357910156,
+            3.0547380447387695
+        ],
+        "buoc_quyet": 8,
+        "iou_nms": 0.3
+    },
+    "m1": {
+        "nguong": -0.33500000834465027,
+        "mae_val": 100.88421052631578,
+        "du_doan_val": "m1_C001_goi_y_val.json"
     }
 }
