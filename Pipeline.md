@@ -156,11 +156,13 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 
 | Mô hình | mAP50 | mAP50–95 | Precision | Recall | MAE | MAPE | Độ lệch | Vùng trống báo nhầm | Giây/ảnh |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M1 · HOG + SVM | 0,138 | 0,034 | 0,272 | 0,230 | 91,24 | 58,1% | −33,47 | 37,9% (39/103) | 3,526 |
+| M1 · HOG + SVM | 0,138 | 0,034 | 0,272 | 0,230 | 91,24 | 58,1% | −33,47 | 37,9% (39/103) | 3,526** |
 | M2 · Faster R-CNN | 0,880 | 0,571 | 0,930 | 0,866 | 28,58 | 10,3% | −14,90 | 1,0% (1/103) | 0,091 |
 | M3 · YOLOv8n | 0,955 | 0,671 | 0,932 | 0,936 | 11,77 | 5,96% | +0,89 | 1,0% (1/103) | 0,048* |
 
 *\* Tốc độ M3 hiện đo trên GPU Colab; sẽ chạy lại dự đoán `pio_test` trên cùng máy chung với M1, M2 để so sánh tốc độ cùng phần cứng.*
+
+*\*\* M1 chạy trên CPU máy cá nhân, 8 tiến trình song song; số này là tổng thời gian chia số ảnh, không phải thời gian xử lý một ảnh. M2 đo trên GPU máy nhóm. Ba cột tốc độ chưa cùng phần cứng nên chỉ so được về bậc độ lớn.*
 
 ### 8.4. E2 và E4 (điền sau khi chạy)
 
@@ -182,16 +184,28 @@ Cả ba train trên `goi_y_train_con`, chọn tham số và ngưỡng trên `goi
 | Không tăng cường màu (`hsv=0`) | 60 | 0,393 | 0,956 | 0,677 | 11,11 | 5,81% | +2,47 | 1,0% (1/103) | 0,045 |
 | Có CLAHE (train/val/test) | 60 | 0,378 | 0,956 | 0,672 | 11,21 | 5,87% | +4,61 | 1,9% (2/103) | 0,105 |
 
-## 9. Hạn chế
+## 9. Nhận xét và kết luận
+
+- **M3 (YOLOv8n) tốt nhất ở mọi chỉ số:** MAE 11,77 (5,96%), mAP50 0,955, nhanh nhất. M2 đứng thứ hai (MAE 28,58), M1 kém xa (MAE 91,24).
+- **Ảnh đông là chỗ khác biệt lớn nhất.** Ảnh trên 300 con: M3 MAE 25,31, M2 86,56, M1 188,62. M2 và M1 đếm thiếu nhiều ở các ảnh này.
+- **M1 (HOG + SVM) không hợp với bài toán này.** Gà nhỏ, đông, chạm nhau và quay đủ hướng nên đặc trưng HOG khó phân biệt. M1 chỉ tìm được khoảng 1/4 số gà (Recall 0,230) và báo nhầm nhiều (Precision 0,272).
+- **E2:** đổi chuồng làm M3 kém đi rõ (MAE 48,90 so với 16,42 khi test chuồng C ở E1).
+- **E6:** bỏ tăng cường màu hay thêm CLAHE gần như không đổi kết quả; CLAHE còn làm chậm gấp đôi.
+- **Kết luận:** chọn M3 làm mô hình chính cho demo.
+
+## 10. Hạn chế
 
 - **Chỉ có gà thịt lông trắng trong chuồng công nghiệp.** Mô hình chưa được kiểm tra với gà màu, gà ta hay khu nuôi ngoài trời. Lần chạy thử cho thấy mô hình train chỉ trên PIO gần như không nhận ra gà màu (AP50 0,008 trên Chicks4FreeID); bài 2 xử lý phần này.
 - **Không train với ảnh nền,** nên chưa đo và chưa giảm báo nhầm trên ảnh không liên quan (ví dụ ảnh con mèo). Lần chạy thử: mô hình chỉ PIO báo nhầm trên 52% ảnh COCO.
 - **PIO không tách được theo camera,** nên kết quả E1 có thể cao hơn khi gặp chuồng mới; E2 đo rủi ro này.
 - **Chuồng cực đông:** gà che nhau nên vẫn đếm thiếu. M2 trên ảnh trên 300 con có MAE 86,56, đếm thiếu trung bình 80 con mỗi ảnh (Recall 0,796). Nặng nhất là chuồng C tuần 1: MAE 131,00, Recall 0,707. Có thể do M2 thu ảnh về cạnh ngắn 540, gà tuần 1 chỉ còn khoảng 15–20 px; chưa thử để xác nhận.
+- **M1 cho kết quả kém** (Recall 0,230, báo nhầm 37,9% vùng trống). Nhóm chỉ thử 3 giá trị `C`, chưa thử đặc trưng khác ngoài HOG.
+- **Tốc độ chưa đo cùng phần cứng:** M1 trên CPU 8 tiến trình, M2 trên GPU máy nhóm, M3 trên GPU Colab.
+- **E2 và E6 chỉ làm với M3, mỗi biến thể chạy một lần,** nên chưa đo được độ dao động giữa các lần chạy.
 - **Chưa có ảnh chuồng trống nguyên khung;** chỉ đo bằng vùng cắt, và chỉ 103/231 ảnh test có vùng trống đủ lớn.
 - **Chỉ có ảnh từ trên xuống;** ảnh chụp ngang nằm ngoài phạm vi.
 
-## 10. Tài liệu tham khảo
+## 11. Tài liệu tham khảo
 
 - [Boniche và cộng sự (2026). PIO, A Large-Scale Dataset for Broiler Chicken Detection under Real Poultry Farming Conditions. Scientific Data](https://www.nature.com/articles/s41597-026-07114-5)
 - [PIO dataset – Zenodo](https://doi.org/10.5281/zenodo.16686320)
