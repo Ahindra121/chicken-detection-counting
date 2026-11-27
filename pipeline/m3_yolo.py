@@ -79,7 +79,7 @@ def chuan_bi_du_lieu_yolo(ds, ten_tap):
         dong = [l for l in open(src) if l.strip()] if src and os.path.isfile(src) else []
         giu = [l for l in dong if float(l.split()[3]) > 0 and float(l.split()[4]) > 0]
         with open(os.path.join(d_nhan, os.path.splitext(ten)[0] + '.txt'), 'w', newline='\n') as h:
-            h.write(''.join(giu))
+            h.write('\n'.join(l.strip() for l in giu) + ('\n' if giu else ''))
         out.append(dst)
     # xoa cache cu cua ban chep (chi trong ket_qua/du_lieu/m3_yolo, khong dung den Datasets/PIO)
     f_cache = os.path.join(DU_LIEU_YOLO, 'labels', ten_tap + '.cache')
@@ -228,12 +228,13 @@ def _gan_backup_callback(model, run_dir, backup_dir):
     os.makedirs(backup_dir, exist_ok=True)
 
     def _sao_luu_moi_epoch(_trainer):
-        w_dir = os.path.join(run_dir, 'weights')
+        cur_dir = str(getattr(_trainer, 'save_dir', run_dir))
+        w_dir = os.path.join(cur_dir, 'weights')
         for fname in ('last.pt', 'best.pt'):
             src = os.path.join(w_dir, fname)
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(backup_dir, fname))
-        f_csv = os.path.join(run_dir, 'results.csv')
+        f_csv = os.path.join(cur_dir, 'results.csv')
         if os.path.isfile(f_csv):
             shutil.copy2(f_csv, os.path.join(backup_dir, 'results.csv'))
 
