@@ -153,10 +153,12 @@ def _tat_albumentations_ngam_dinh(args):
 
         cls = getattr(u_aug, 'Albumentations', None)
         if cls is not None and not getattr(cls, '_m3_disabled', False):
-            def _noop_init(self, p=1.0, transforms=None):
+            def _noop_init(self, p=1.0, transforms=None, flip_idx=None, *args, **kwargs):
                 self.p = p
+                self.flip_idx = flip_idx
                 self.transform = None
                 self.contains_spatial = False
+                self.topology_transforms = []
 
             cls.__init__ = _noop_init
             cls._m3_disabled = True
