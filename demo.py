@@ -55,7 +55,7 @@ def _tim_trong_so(ma, ts):
         return p
 
     if ma == 'm3':
-        mac_dinh = os.path.join('ket_qua', 'trong_so', 'm3', 'm3_chinh_best.pt')
+        mac_dinh = os.path.join('ket_qua', 'trong_so', 'm3', 'm3_train_best.pt')
         if os.path.isfile(C.tuyet_doi(mac_dinh)):
             return mac_dinh
     elif ma == 'm2':

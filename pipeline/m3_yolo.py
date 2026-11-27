@@ -305,7 +305,7 @@ def train(a):
 
     os.makedirs(THU_MUC, exist_ok=True)
     run_root = os.path.join(C.KQ, 'runs_m3')
-    run_name = 'm3_chinh'
+    run_name = 'm3_train'
     run_dir = os.path.join(run_root, run_name)
 
     if a.resume:
@@ -333,8 +333,8 @@ def train(a):
     else:
         ep_tot, mp_yolo, ap50_yolo, src_best = a.epochs, float('nan'), float('nan'), os.path.join(w_dir, 'best.pt')
 
-    f_best = os.path.join(THU_MUC, 'm3_chinh_best.pt')
-    f_last = os.path.join(THU_MUC, 'm3_chinh_last.pt')
+    f_best = os.path.join(THU_MUC, 'm3_train_best.pt')
+    f_last = os.path.join(THU_MUC, 'm3_train_last.pt')
     shutil.copy2(src_best, f_best)
     if os.path.isfile(os.path.join(w_dir, 'last.pt')):
         shutil.copy2(os.path.join(w_dir, 'last.pt'), f_last)
