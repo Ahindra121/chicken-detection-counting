@@ -7,5 +7,20 @@
   "he_so": 0.8,
   "ds": "train",
   "so_anh": 1076
+ },
+ "m2_train": {
+  "epoch": 16,
+  "trong_so": "ket_qua/trong_so/m2/m2_train_best.pt",
+  "ds_train": "train",
+  "val": "val",
+  "min_size": 540,
+  "batch": 2,
+  "epochs_da_chay": 20,
+  "val_mAP50_95": 0.5835
+ },
+ "m2": {
+  "nguong": 0.5202846865378893,
+  "mae_val": 25.46153846153846,
+  "du_doan_val": "m2_chinh_val.json"
  }
 }

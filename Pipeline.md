@@ -140,7 +140,7 @@ Cả ba train trên `train`, chọn tham số và ngưỡng trên `val` (208 ả
 | Mô hình | Tham số | Ngưỡng | MAE val |
 | ------- | ------- | ------ | ------- |
 | M1      |         |        |         |
-| M2      |         |        |         |
+| M2      | Epoch 16/20 (mAP50–95 val 0,584) | 0,520 | 25,46 |
 | M3      |         |        |         |
 
 ### 8.2. E1 – Kết quả chính trên test (điền sau khi chạy, `danh_gia.py tong_hop`)
@@ -148,7 +148,7 @@ Cả ba train trên `train`, chọn tham số và ngưỡng trên `val` (208 ả
 | Mô hình           | MAE | MAPE | Độ lệch | Precision | Recall | mAP50 | mAP50–95 |
 | ----------------- | --- | ---- | ------- | --------- | ------ | ----- | -------- |
 | M1 · HOG + SVM    |     |      |         |           |        |       |          |
-| M2 · Faster R-CNN |     |      |         |           |        |       |          |
+| M2 · Faster R-CNN | 26,37 | 9,8% | −14,54 | 0,927 | 0,869 | 0,879 | 0,582 |
 | M3 · YOLOv8n      |     |      |         |           |        |       |          |
 
 ### 8.3. E2 – Theo nhóm (điền sau khi chạy)
@@ -156,7 +156,7 @@ Cả ba train trên `train`, chọn tham số và ngưỡng trên `val` (208 ả
 |     | MAE ≤ 100 con | MAE 101–300 | MAE trên 300 | MAE chuồng C | MAE chuồng P |
 | --- | ------------- | ----------- | ------------ | ------------ | ------------ |
 | M1  |               |             |              |              |              |
-| M2  |               |             |              |              |              |
+| M2  | 9,05 | 9,82 | 65,93 | 36,51 | 6,68 |
 | M3  |               |             |              |              |              |
 
 ## 9. Nhận xét và kết luận
