@@ -1,9 +1,9 @@
 """M2 - Faster R-CNN ResNet-50 FPN (muc 6 Pipeline.md), bai 1: chi PIO.
 
 Cac lenh (chay tu thu muc goc CV_chicken, da activate .venv):
-  train   [--epochs 20]                train tren goi_y_train_con, sau moi epoch do mAP50-95 tren goi_y_val,
+  train   [--epochs 20]                train tren tap train, sau moi epoch do mAP50-95 tren tap val,
                                        giu epoch tot nhat -> tham_so.json muc m2_train
-  du_doan --ds goi_y_val | pio_test    du doan, luu ket_qua/du_doan/m2_chinh_{ds}.json
+  du_doan --ds val | test             du doan, luu ket_qua/du_doan/m2_chinh_{ds}.json
 """
 import argparse
 import os
@@ -97,7 +97,7 @@ def chay(m, ds):
 
 
 def khong_lan_test(ds, ten):
-    lan = set(ds) & set(C.doc_ds('pio_test'))
+    lan = set(ds) & set(C.doc_ds('test'))
     if lan:
         raise SystemExit(f'{ten} co {len(lan)} anh test. Khong duoc dung anh test truoc buoc test cuoi.')
 
@@ -188,14 +188,14 @@ def du_doan(a):
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('lenh', choices=['train', 'du_doan'])
-    p.add_argument('--ds_train', default='goi_y_train_con')
-    p.add_argument('--ds_val', default='goi_y_val')
+    p.add_argument('--ds_train', default='train')
+    p.add_argument('--ds_val', default='val')
     p.add_argument('--epochs', type=int, default=20)
     p.add_argument('--min_size', type=int, default=540)
     p.add_argument('--batch', type=int, default=2)
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--trong_so', help='mac dinh lay tu tham_so.json muc m2_train')
-    p.add_argument('--ds', default='goi_y_val', help='du_doan: goi_y_val hoac pio_test')
+    p.add_argument('--ds', default='val', help='du_doan: val hoac test')
     p.add_argument('--nhan', default='chinh')
     a = p.parse_args()
     {'train': train, 'du_doan': du_doan}[a.lenh](a)

@@ -1,15 +1,14 @@
-"""M3 - YOLOv8n (muc 6 Pipeline.md), bai 1: chi PIO.
-
-Ho tro ca mo hinh chinh (E1/E4/E5), E2 cheo chuong (P -> C) va E6 (tat mau / CLAHE),
-cung ham du doan 1 anh cho Demo Gradio.
+"""M3 - YOLOv8n (muc 6 Pipeline.md), bai 1: chi PIO, dem ga (E1, E2).
 
 Cac lenh (chay tu thu muc goc du an):
-  train   --bien_the chinh|e2|no_color|clahe [--epochs 60] [--batch 6] [--imgsz 960]
-  du_doan --bien_the chinh|e2|no_color|clahe --ds goi_y_val|pio_test|e2_test|m3_e2_val
-  anh     --bien_the chinh --anh <duong_dan_anh> [--conf 0.25]
+  train   [--epochs 60] [--batch 6] [--imgsz 960]   train tren tap train, chon epoch theo mAP50-95 tren tap val
+  du_doan --ds val|test                             du doan, luu ket_qua/du_doan/m3_chinh_{ds}.json
+  anh     --anh <duong_dan_anh> [--conf 0.25]       dem ga tren 1 anh
+
+Ultralytics tu doc thu muc labels canh anh va ghi file .cache vao do. De khong sua Datasets/PIO (ban goc),
+M3 chep anh sang ket_qua/du_lieu/m3_yolo/ va ghi nhan da bo 5 khung kich thuoc 0, roi train tren ban chep nay.
 """
 import argparse
-import collections
 import csv
 import os
 import shutil
@@ -24,49 +23,9 @@ except ImportError:
     from pipeline import cau_hinh as C
 
 THU_MUC = os.path.join(C.TRONG_SO, 'm3')
-
-BIEN_THE = {
-    'chinh': {
-        'mo_hinh': 'm3',
-        'train_key': 'm3_train',
-        'ds_train': 'goi_y_train_con',
-        'ds_val': 'goi_y_val',
-        'ds_test': 'pio_test',
-        'color_aug': True,
-        'clahe': False,
-        'e2': False,
-    },
-    'e2': {
-        'mo_hinh': 'm3_e2',
-        'train_key': 'm3_e2_train',
-        'ds_train': 'm3_e2_train',
-        'ds_val': 'm3_e2_val',
-        'ds_test': 'e2_test',
-        'color_aug': True,
-        'clahe': False,
-        'e2': True,
-    },
-    'no_color': {
-        'mo_hinh': 'm3_no_color',
-        'train_key': 'm3_no_color_train',
-        'ds_train': 'goi_y_train_con',
-        'ds_val': 'goi_y_val',
-        'ds_test': 'pio_test',
-        'color_aug': False,
-        'clahe': False,
-        'e2': False,
-    },
-    'clahe': {
-        'mo_hinh': 'm3_clahe',
-        'train_key': 'm3_clahe_train',
-        'ds_train': 'goi_y_train_con',
-        'ds_val': 'goi_y_val',
-        'ds_test': 'pio_test',
-        'color_aug': True,
-        'clahe': True,
-        'e2': False,
-    },
-}
+DU_LIEU_YOLO = os.path.join(C.DU_LIEU, 'm3_yolo')
+MO_HINH = 'm3'
+TRAIN_KEY = 'm3_train'
 
 
 def _import_danh_gia():
@@ -90,181 +49,51 @@ def _git_commit():
         return 'unknown'
 
 
-def _clahe_bgr(bgr, clip_limit=2.0, tile_grid=(8, 8)):
-    import cv2
-
-    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)
-    l_ch, a_ch, b_ch = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid)
-    l_eq = clahe.apply(l_ch)
-    return cv2.cvtColor(cv2.merge((l_eq, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
-
-
-def _duong_dan_clahe(anh):
-    norm = anh.replace('\\', '/')
-    marker = 'Datasets/PIO/'
-    rel = norm.split(marker, 1)[1] if marker in norm else os.path.basename(norm)
-    return os.path.join(C.DU_LIEU, 'clahe', *rel.split('/'))
-
-
-def chuan_bi_clahe(ds, clip_limit=2.0, tile_grid=(8, 8)):
-    """Tao cay anh CLAHE + nhan YOLO tuong ung (giu dung cau truc images/<split>/ -> labels/<split>/)."""
-    import cv2
-
-    out_paths = []
-    tao_moi = 0
-    for anh in ds:
-        src_img = C.tuyet_doi(anh)
-        dst_img = _duong_dan_clahe(anh)
-        src_lbl = C.nhan_cua(anh)
-        dst_lbl = _duong_dan_clahe(os.path.relpath(src_lbl, C.GOC)) if src_lbl else None
-
-        if not os.path.isfile(dst_img):
-            os.makedirs(os.path.dirname(dst_img), exist_ok=True)
-            bgr = cv2.imread(src_img)
-            if bgr is None:
-                raise FileNotFoundError(f'Khong doc duoc anh: {src_img}')
-            cv2.imwrite(dst_img, _clahe_bgr(bgr, clip_limit=clip_limit, tile_grid=tile_grid))
-            tao_moi += 1
-
-        if src_lbl and os.path.isfile(src_lbl) and dst_lbl and not os.path.isfile(dst_lbl):
-            os.makedirs(os.path.dirname(dst_lbl), exist_ok=True)
-            shutil.copy2(src_lbl, dst_lbl)
-
-        out_paths.append(dst_img)
-
-    if tao_moi:
-        print(f'CLAHE: da tao {tao_moi} anh moi trong {os.path.join(C.DU_LIEU, "clahe")}')
-    return out_paths
-
-
-def _xoa_cache_yolo(ds_paths):
-    """Xoa file .cache cua Ultralytics canh thu muc labels de tranh nham giua cac bien the."""
-    seen = set()
-    for p in ds_paths:
-        norm = os.path.abspath(p).replace('\\', '/')
-        if '/images/' not in norm:
-            continue
-        lbl_dir = norm.rsplit('/images/', 1)[0] + '/labels'
-        if not os.path.isdir(lbl_dir):
-            continue
-        for name in os.listdir(lbl_dir):
-            if name.endswith('.cache'):
-                f = os.path.join(lbl_dir, name)
-                if f not in seen:
-                    seen.add(f)
-                    os.remove(f)
-
-
-def _md5_theo_anh():
-    """Doc splits/pio_md5.txt -> {ten_file_anh: md5} va {md5: [ten_file_anh]}."""
-    path = os.path.join(C.SPLIT, 'pio_md5.txt')
-    by_name, by_md5 = {}, collections.defaultdict(list)
-    with open(path, encoding='utf-8') as h:
-        for line in h:
-            parts = line.split()
-            if len(parts) != 2:
-                continue
-            digest, rel = parts[0], parts[1].lstrip('*')
-            base = os.path.basename(rel)
-            by_name[base] = digest
-            by_md5[digest].append(base)
-    return by_name, by_md5
-
-
-def _vector_xam_64x36(paths):
-    vecs = []
-    for p in paths:
-        with Image.open(C.tuyet_doi(p)) as im:
-            im.draft('L', (320, 180))
-            arr = np.asarray(im.convert('L').resize((64, 36)), dtype=np.float32).ravel()
-        arr -= arr.mean()
-        arr /= float(np.linalg.norm(arr)) + 1e-9
-        vecs.append(arr)
-    return np.vstack(vecs) if vecs else np.zeros((0, 64 * 36), dtype=np.float32)
-
-
-def tao_tap_e2(kiem_tra_tuong_quan=True):
-    """Tao tap train/val cho E2 (chi chuong P) tu e2_train, loai anh trung MD5/tuong quan > 0.85 voi e2_test (chuong C)."""
-    e2_tr = C.doc_ds('e2_train')
-    e2_te = C.doc_ds('e2_test')
-    tr_con = set(C.doc_ds('goi_y_train_con'))
-    va_chung = set(C.doc_ds('goi_y_val'))
-    pio_tr = set(C.doc_ds('pio_train'))
-
-    by_name, _ = _md5_theo_anh()
-    c_md5s = {by_name[os.path.basename(p)] for p in e2_te if os.path.basename(p) in by_name}
-    loai_md5 = [p for p in e2_tr if by_name.get(os.path.basename(p)) in c_md5s]
-    loai_set = set(loai_md5)
-
-    loai_corr = []
-    if kiem_tra_tuong_quan and e2_tr and e2_te:
-        co_du_anh = all(os.path.isfile(C.tuyet_doi(p)) for p in e2_tr[:3] + e2_te[:3])
-        if co_du_anh and all(os.path.isfile(C.tuyet_doi(p)) for p in e2_tr + e2_te):
-            cand = [p for p in e2_tr if p not in loai_set]
-            if cand:
-                x_p = _vector_xam_64x36(cand)
-                x_c = _vector_xam_64x36(e2_te)
-                max_sim = (x_p @ x_c.T).max(axis=1)
-                for p, sim in zip(cand, max_sim):
-                    if float(sim) > 0.85:
-                        loai_corr.append((p, round(float(sim), 4)))
-                        loai_set.add(p)
-
-    sach = [p for p in e2_tr if p not in loai_set]
-    tr_e2 = [p for p in sach if p in tr_con]
-    va_e2 = [p for p in sach if p in va_chung]
-
-    # Kiem tra nghiem ngat tinh tach biet va chi chuong P
-    assert set(tr_e2) & set(va_e2) == set(), 'E2 train va val bi chong cheo'
-    assert (set(tr_e2) | set(va_e2)) & set(e2_te) == set(), 'E2 train/val bi trung duong dan voi e2_test'
-    assert (set(tr_e2) | set(va_e2)) <= pio_tr, 'E2 train/val phai nam hoan toan trong pio_train'
-    for p in tr_e2 + va_e2:
-        if not os.path.basename(p).startswith('P-'):
-            raise SystemExit(f'E2 chi duoc dung anh chuong P, phat hien: {p}')
-
-    f_tr = C.ghi_ds(os.path.join(C.DU_LIEU, 'm3_e2_train.txt'), tr_e2)
-    f_va = C.ghi_ds(os.path.join(C.DU_LIEU, 'm3_e2_val.txt'), va_e2)
-    print(
-        f'E2 split: train={len(tr_e2)}, val={len(va_e2)}, '
-        f'loai_md5={len(loai_md5)} {[os.path.basename(x) for x in loai_md5]}, '
-        f'loai_corr={len(loai_corr)}'
-    )
-    return f_tr, f_va, {
-        'loai_md5': [os.path.basename(x) for x in loai_md5],
-        'loai_corr': [(os.path.basename(p), s) for p, s in loai_corr],
-    }
-
-
-def _khong_lan_test(ds, ten, test_name='pio_test'):
-    lan = set(ds) & set(C.doc_ds(test_name))
-    if lan:
-        raise SystemExit(f'{ten} co {len(lan)} anh thuoc {test_name}. Khong duoc dung anh test khi train/val.')
-
-
-def kiem_tra_tap(cfg, ds_train_name, ds_val_name):
+def kiem_tra_tap(ds_train_name, ds_val_name):
     tr = C.doc_ds(ds_train_name)
     va = C.doc_ds(ds_val_name)
     if set(tr) & set(va):
         raise SystemExit(f'{ds_train_name} va {ds_val_name} co anh trung nhau.')
-    _khong_lan_test(tr, ds_train_name, 'pio_test')
-    _khong_lan_test(va, ds_val_name, 'pio_test')
-    if cfg['e2']:
-        _khong_lan_test(tr, ds_train_name, 'e2_test')
-        _khong_lan_test(va, ds_val_name, 'e2_test')
-        for p in tr + va:
-            if not os.path.basename(p).startswith('P-'):
-                raise SystemExit(f'E2 khong duoc dung anh ngoai chuong P: {p}')
-    C.kiem_tra_da_don(tr)
-    C.kiem_tra_da_don(va)
+    lan = (set(tr) | set(va)) & set(C.doc_ds('test'))
+    if lan:
+        raise SystemExit(f'Train/val co {len(lan)} anh thuoc tap test. Khong duoc dung anh test khi train/val.')
     return tr, va
 
 
-def tao_yaml_yolo(bien_the, tr_paths, va_paths):
+def chuan_bi_du_lieu_yolo(ds, ten_tap):
+    """Chep anh sang ket_qua/du_lieu/m3_yolo/images/<ten_tap>/ va ghi nhan (bo khung kich thuoc 0)
+    vao labels/<ten_tap>/. Khong ghi gi vao Datasets/PIO. Tra ve duong dan anh ban chep."""
+    d_anh = os.path.join(DU_LIEU_YOLO, 'images', ten_tap)
+    d_nhan = os.path.join(DU_LIEU_YOLO, 'labels', ten_tap)
+    os.makedirs(d_anh, exist_ok=True)
+    os.makedirs(d_nhan, exist_ok=True)
+    out, chep_moi = [], 0
+    for anh in ds:
+        ten = os.path.basename(anh)
+        dst = os.path.join(d_anh, ten)
+        if not os.path.isfile(dst):
+            # chep that, khong dung hardlink: ultralytics co the ghi lai anh JPEG loi
+            shutil.copy2(C.tuyet_doi(anh), dst)
+            chep_moi += 1
+        src = C.nhan_cua(anh)
+        dong = [l for l in open(src) if l.strip()] if src and os.path.isfile(src) else []
+        giu = [l for l in dong if float(l.split()[3]) > 0 and float(l.split()[4]) > 0]
+        with open(os.path.join(d_nhan, os.path.splitext(ten)[0] + '.txt'), 'w', newline='\n') as h:
+            h.write(''.join(giu))
+        out.append(dst)
+    # xoa cache cu cua ban chep (chi trong ket_qua/du_lieu/m3_yolo, khong dung den Datasets/PIO)
+    f_cache = os.path.join(DU_LIEU_YOLO, 'labels', ten_tap + '.cache')
+    if os.path.isfile(f_cache):
+        os.remove(f_cache)
+    print(f'{ten_tap}: {len(out)} anh trong {d_anh} (chep moi {chep_moi})')
+    return out
+
+
+def tao_yaml_yolo(tr_paths, va_paths):
     """Ghi danh sach duong dan tuyet doi + file data.yaml vao ket_qua/du_lieu/."""
-    f_tr = os.path.join(C.DU_LIEU, f'm3_{bien_the}_yolo_train.txt')
-    f_va = os.path.join(C.DU_LIEU, f'm3_{bien_the}_yolo_val.txt')
-    f_yaml = os.path.join(C.DU_LIEU, f'm3_{bien_the}_data.yaml')
+    f_tr = os.path.join(C.DU_LIEU, 'm3_yolo_train.txt')
+    f_va = os.path.join(C.DU_LIEU, 'm3_yolo_val.txt')
+    f_yaml = os.path.join(C.DU_LIEU, 'm3_data.yaml')
     C.ghi_ds(f_tr, [os.path.abspath(p).replace('\\', '/') for p in tr_paths])
     C.ghi_ds(f_va, [os.path.abspath(p).replace('\\', '/') for p in va_paths])
     with open(f_yaml, 'w', encoding='utf-8', newline='\n') as h:
@@ -336,7 +165,7 @@ def _tat_albumentations_ngam_dinh(args):
         pass
 
 
-def _tham_so_train(cfg, f_yaml, a, run_root, run_name):
+def _tham_so_train(f_yaml, a, run_root, run_name):
     args = dict(
         data=f_yaml,
         epochs=a.epochs,
@@ -355,9 +184,9 @@ def _tham_so_train(cfg, f_yaml, a, run_root, run_name):
         val=True,
         plots=True,
         # Ghim ro augmentation de cac phien ban Ultralytics khac nhau van nhat quan
-        hsv_h=0.05 if cfg['color_aug'] else 0.0,
-        hsv_s=0.9 if cfg['color_aug'] else 0.0,
-        hsv_v=0.4 if cfg['color_aug'] else 0.0,
+        hsv_h=0.05,
+        hsv_s=0.9,
+        hsv_v=0.4,
         flipud=0.5,
         fliplr=0.5,
         scale=0.7,
@@ -411,17 +240,14 @@ def _gan_backup_callback(model, run_dir, backup_dir):
     model.add_callback('on_fit_epoch_end', _sao_luu_moi_epoch)
 
 
-def tai_mo_hinh(bien_the='chinh', trong_so=None, device=None):
+def tai_mo_hinh(trong_so=None, device=None):
     """Tai model YOLOv8n mot lan va lay kem tham so suy luan da luu trong tham_so.json."""
     from ultralytics import YOLO
 
-    if bien_the not in BIEN_THE:
-        raise ValueError(f'Bien the khong hop le: {bien_the}')
-    cfg = BIEN_THE[bien_the]
-    ts = C.doc_tham_so().get(cfg['train_key'], {})
+    ts = C.doc_tham_so().get(TRAIN_KEY, {})
     f = trong_so or ts.get('trong_so')
     if not f:
-        raise SystemExit(f'Chua co trong so cho {bien_the}. Chay train truoc hoac truyen --trong_so.')
+        raise SystemExit('Chua co trong so M3. Chay train truoc hoac truyen --trong_so.')
     f_abs = C.tuyet_doi(f)
     if not os.path.isfile(f_abs):
         raise FileNotFoundError(f'Khong tim thay file trong so: {f_abs}')
@@ -430,42 +256,21 @@ def tai_mo_hinh(bien_the='chinh', trong_so=None, device=None):
         'imgsz': int(ts.get('imgsz', 960)),
         'iou': float(ts.get('iou', 0.6)),
         'max_det': int(ts.get('max_det', C.MAX_DET)),
-        'clahe': bool(ts.get('clahe', cfg['clahe'])),
         'device': device,
     }
     return YOLO(f_abs), meta
 
 
 def du_doan_mot_anh(model, anh_hoac_mang, imgsz=960, iou=0.6, conf=0.01, max_det=C.MAX_DET,
-                    clahe=False, la_bgr=False, device=None):
+                    la_bgr=False, device=None):
     """Du doan 1 anh -> (boxes Nx4 float32 pixel anh goc, scores N float32)."""
     if isinstance(anh_hoac_mang, (str, os.PathLike)):
-        if clahe:
-            import cv2
-
-            bgr = cv2.imread(str(anh_hoac_mang))
-            if bgr is None:
-                raise FileNotFoundError(f'Khong doc duoc anh: {anh_hoac_mang}')
-            source = _clahe_bgr(bgr)
-        else:
-            source = str(anh_hoac_mang)
+        source = str(anh_hoac_mang)
     elif isinstance(anh_hoac_mang, Image.Image):
-        if clahe:
-            import cv2
-
-            rgb = np.asarray(anh_hoac_mang.convert('RGB'))
-            source = _clahe_bgr(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
-        else:
-            source = anh_hoac_mang.convert('RGB')
+        source = anh_hoac_mang.convert('RGB')
     else:
         arr = np.asarray(anh_hoac_mang)
-        if clahe or la_bgr:
-            import cv2
-
-            bgr = arr if la_bgr else cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
-            source = _clahe_bgr(bgr) if clahe else bgr
-        else:
-            source = Image.fromarray(arr)
+        source = arr if la_bgr else Image.fromarray(arr)
 
     kw = dict(source=source, imgsz=imgsz, conf=conf, iou=iou, max_det=max_det, verbose=False)
     if device:
@@ -478,20 +283,12 @@ def du_doan_mot_anh(model, anh_hoac_mang, imgsz=960, iou=0.6, conf=0.01, max_det
     return boxes, scores
 
 
-def chay_ds(model, ds, imgsz=960, iou=0.6, conf=0.01, max_det=C.MAX_DET, clahe=False, device=None):
+def chay_ds(model, ds, imgsz=960, iou=0.6, conf=0.01, max_det=C.MAX_DET, device=None):
     out = {}
     dh = C.DongHo()
     for i, anh in enumerate(ds):
-        out[anh] = du_doan_mot_anh(
-            model,
-            C.tuyet_doi(anh),
-            imgsz=imgsz,
-            iou=iou,
-            conf=conf,
-            max_det=max_det,
-            clahe=clahe,
-            device=device,
-        )
+        out[anh] = du_doan_mot_anh(model, C.tuyet_doi(anh), imgsz=imgsz, iou=iou, conf=conf,
+                                   max_det=max_det, device=device)
         if i % 50 == 0:
             print(f'  du doan {i}/{len(ds)}', flush=True)
     return out, dh() / max(len(ds), 1)
@@ -501,28 +298,14 @@ def train(a):
     import ultralytics
     from ultralytics import YOLO
 
-    cfg = BIEN_THE[a.bien_the]
-    e2_info = {}
-    if cfg['e2']:
-        _, _, e2_info = tao_tap_e2(kiem_tra_tuong_quan=not a.bo_loc_tuong_quan)
-
-    ds_train_name = a.ds_train or cfg['ds_train']
-    ds_val_name = a.ds_val or cfg['ds_val']
-    tr, va = kiem_tra_tap(cfg, ds_train_name, ds_val_name)
-
-    if cfg['clahe']:
-        tr_paths = chuan_bi_clahe(tr)
-        va_paths = chuan_bi_clahe(va)
-    else:
-        tr_paths = [C.tuyet_doi(p) for p in tr]
-        va_paths = [C.tuyet_doi(p) for p in va]
-
-    _xoa_cache_yolo(tr_paths + va_paths)
-    f_yaml = tao_yaml_yolo(a.bien_the, tr_paths, va_paths)
+    tr, va = kiem_tra_tap(a.ds_train, a.ds_val)
+    tr_paths = chuan_bi_du_lieu_yolo(tr, 'train')
+    va_paths = chuan_bi_du_lieu_yolo(va, 'val')
+    f_yaml = tao_yaml_yolo(tr_paths, va_paths)
 
     os.makedirs(THU_MUC, exist_ok=True)
     run_root = os.path.join(C.KQ, 'runs_m3')
-    run_name = f'm3_{a.bien_the}'
+    run_name = 'm3_chinh'
     run_dir = os.path.join(run_root, run_name)
 
     if a.resume:
@@ -536,15 +319,11 @@ def train(a):
         _gan_backup_callback(model, run_dir, a.backup_dir)
         model.train(resume=True)
     else:
-        print(
-            f"{cfg['train_key']}: train {ds_train_name} ({len(tr)} anh), "
-            f"val {ds_val_name} ({len(va)} anh), epochs={a.epochs}, imgsz={a.imgsz}, "
-            f"batch={a.batch}, color_aug={cfg['color_aug']}, clahe={cfg['clahe']}"
-        )
+        print(f'{TRAIN_KEY}: train {a.ds_train} ({len(tr)} anh), val {a.ds_val} ({len(va)} anh), '
+              f'epochs={a.epochs}, imgsz={a.imgsz}, batch={a.batch}')
         model = YOLO(a.base_weights)
         _gan_backup_callback(model, run_dir, a.backup_dir)
-        train_args = _tham_so_train(cfg, f_yaml, a, run_root, run_name)
-        model.train(**train_args)
+        model.train(**_tham_so_train(f_yaml, a, run_root, run_name))
 
     actual_run_dir = str(getattr(getattr(model, 'trainer', None), 'save_dir', run_dir))
     chon = _chon_epoch_tot_nhat(actual_run_dir)
@@ -554,43 +333,29 @@ def train(a):
     else:
         ep_tot, mp_yolo, ap50_yolo, src_best = a.epochs, float('nan'), float('nan'), os.path.join(w_dir, 'best.pt')
 
-    f_best = os.path.join(THU_MUC, f"m3_{a.bien_the}_best.pt")
-    f_last = os.path.join(THU_MUC, f"m3_{a.bien_the}_last.pt")
+    f_best = os.path.join(THU_MUC, 'm3_chinh_best.pt')
+    f_last = os.path.join(THU_MUC, 'm3_chinh_last.pt')
     shutil.copy2(src_best, f_best)
     if os.path.isfile(os.path.join(w_dir, 'last.pt')):
         shutil.copy2(os.path.join(w_dir, 'last.pt'), f_last)
 
-    # Do lai mAP50 / mAP50-95 tren val bang dung evaluator dung chung cua nhom (danh_gia.G.ap)
+    # Do lai mAP50 / mAP50-95 tren val bang evaluator dung chung cua nhom (danh_gia.ap), tren anh goc
     G = _import_danh_gia()
     best_model = YOLO(f_best)
-    pv, _ = chay_ds(
-        best_model,
-        va,
-        imgsz=a.imgsz,
-        iou=a.iou,
-        conf=a.conf_du_doan,
-        max_det=C.MAX_DET,
-        clahe=cfg['clahe'],
-        device=a.device,
-    )
+    pv, _ = chay_ds(best_model, va, imgsz=a.imgsz, iou=a.iou, conf=a.conf_du_doan, max_det=C.MAX_DET,
+                    device=a.device)
     gts = G.lay_gt(va)
     ap50_chung = float(G.ap(pv, gts, 0.5))
     mp_chung = float(np.nanmean([G.ap(pv, gts, t) for t in np.arange(0.5, 0.96, 0.05)]))
-    print(
-        f'Da chon epoch {ep_tot} ({os.path.basename(src_best)}) -> {f_best} | '
-        f'val YOLO mAP50-95={mp_yolo:.4f} | val chung mAP50={ap50_chung:.4f}, mAP50-95={mp_chung:.4f}'
-    )
-
-    extra = {}
-    if e2_info:
-        extra['e2_loai_trung_C'] = e2_info
+    print(f'Da chon epoch {ep_tot} ({os.path.basename(src_best)}) -> {f_best} | '
+          f'val YOLO mAP50-95={mp_yolo:.4f} | val chung mAP50={ap50_chung:.4f}, mAP50-95={mp_chung:.4f}')
 
     C.ghi_tham_so(
-        cfg['train_key'],
+        TRAIN_KEY,
         epoch=int(ep_tot),
         trong_so=os.path.relpath(f_best, C.GOC).replace('\\', '/'),
-        ds_train=ds_train_name,
-        val=ds_val_name,
+        ds_train=a.ds_train,
+        val=a.ds_val,
         so_anh_train=len(tr),
         so_anh_val=len(va),
         imgsz=int(a.imgsz),
@@ -598,8 +363,6 @@ def train(a):
         iou=float(a.iou),
         max_det=int(C.MAX_DET),
         conf_du_doan=float(a.conf_du_doan),
-        color_aug=bool(cfg['color_aug']),
-        clahe=bool(cfg['clahe']),
         epochs_da_chay=int(a.epochs),
         val_mAP50=round(ap50_chung, 4),
         val_mAP50_95=round(mp_chung, 4),
@@ -608,72 +371,31 @@ def train(a):
         ultralytics=getattr(ultralytics, '__version__', 'unknown'),
         git_commit=_git_commit(),
         seed=int(a.seed),
-        **extra,
     )
 
 
 def du_doan(a):
-    cfg = BIEN_THE[a.bien_the]
-    ds_name = a.ds or cfg['ds_val']
-    if cfg['e2'] and ds_name in ('m3_e2_train', 'm3_e2_val') and not os.path.isfile(os.path.join(C.DU_LIEU, ds_name + '.txt')):
-        tao_tap_e2()
-    ds = C.doc_ds(ds_name)
-    model, meta = tai_mo_hinh(a.bien_the, trong_so=a.trong_so, device=a.device)
-
+    ds = C.doc_ds(a.ds)
+    model, meta = tai_mo_hinh(trong_so=a.trong_so, device=a.device)
     imgsz = a.imgsz if a.imgsz is not None else meta['imgsz']
     iou = a.iou if a.iou is not None else meta['iou']
-    conf = a.conf if a.conf is not None else float(
-        C.doc_tham_so().get(cfg['train_key'], {}).get('conf_du_doan', 0.01)
-    )
-    clahe = meta['clahe']
+    conf = a.conf if a.conf is not None else float(C.doc_tham_so().get(TRAIN_KEY, {}).get('conf_du_doan', 0.01))
 
-    print(
-        f"Du doan {cfg['mo_hinh']} ({a.bien_the}) tren {ds_name}: {len(ds)} anh, "
-        f"trong_so={meta['trong_so']}, imgsz={imgsz}, iou={iou}, conf={conf}, clahe={clahe}"
-    )
-    out, t = chay_ds(
-        model,
-        ds,
-        imgsz=imgsz,
-        iou=iou,
-        conf=conf,
-        max_det=meta['max_det'],
-        clahe=clahe,
-        device=a.device,
-    )
-    f_out = C.ten_du_doan(cfg['mo_hinh'], a.nhan, ds_name)
-    C.luu_du_doan(
-        f_out,
-        out,
-        mo_hinh=cfg['mo_hinh'],
-        bien_the=a.bien_the,
-        ds=ds_name,
-        trong_so=meta['trong_so'],
-        imgsz=imgsz,
-        iou=iou,
-        conf=conf,
-        max_det=meta['max_det'],
-        clahe=clahe,
-        giay_moi_anh=t,
-    )
+    print(f"Du doan {MO_HINH} tren {a.ds}: {len(ds)} anh, trong_so={meta['trong_so']}, "
+          f"imgsz={imgsz}, iou={iou}, conf={conf}")
+    out, t = chay_ds(model, ds, imgsz=imgsz, iou=iou, conf=conf, max_det=meta['max_det'], device=a.device)
+    C.luu_du_doan(C.ten_du_doan(MO_HINH, a.nhan, a.ds), out, mo_hinh=MO_HINH, ds=a.ds,
+                  trong_so=meta['trong_so'], imgsz=imgsz, iou=iou, conf=conf, max_det=meta['max_det'],
+                  giay_moi_anh=t)
     print(f'{len(ds)} anh, {t:.4f} giay/anh')
 
 
 def cmd_anh(a):
-    cfg = BIEN_THE[a.bien_the]
-    model, meta = tai_mo_hinh(a.bien_the, trong_so=a.trong_so, device=a.device)
-    conf = a.conf if a.conf is not None else float(C.doc_tham_so().get(cfg['mo_hinh'], {}).get('nguong', 0.25))
-    boxes, scores = du_doan_mot_anh(
-        model,
-        a.anh,
-        imgsz=a.imgsz or meta['imgsz'],
-        iou=a.iou or meta['iou'],
-        conf=conf,
-        max_det=meta['max_det'],
-        clahe=meta['clahe'],
-        device=a.device,
-    )
-    print(f'{a.anh} | bien_the={a.bien_the} | conf>={conf:.4f} -> {len(boxes)} con ga')
+    model, meta = tai_mo_hinh(trong_so=a.trong_so, device=a.device)
+    conf = a.conf if a.conf is not None else float(C.doc_tham_so().get(MO_HINH, {}).get('nguong', 0.25))
+    boxes, scores = du_doan_mot_anh(model, a.anh, imgsz=a.imgsz or meta['imgsz'], iou=a.iou or meta['iou'],
+                                    conf=conf, max_det=meta['max_det'], device=a.device)
+    print(f'{a.anh} | conf>={conf:.4f} -> {len(boxes)} con ga')
 
 
 def main():
@@ -681,9 +403,8 @@ def main():
     sub = p.add_subparsers(dest='lenh', required=True)
 
     p_tr = sub.add_parser('train')
-    p_tr.add_argument('--bien_the', choices=list(BIEN_THE), default='chinh')
-    p_tr.add_argument('--ds_train')
-    p_tr.add_argument('--ds_val')
+    p_tr.add_argument('--ds_train', default='train')
+    p_tr.add_argument('--ds_val', default='val')
     p_tr.add_argument('--base_weights', default='yolov8n.pt')
     p_tr.add_argument('--epochs', type=int, default=60)
     p_tr.add_argument('--imgsz', type=int, default=960)
@@ -695,12 +416,10 @@ def main():
     p_tr.add_argument('--device', default='')
     p_tr.add_argument('--backup_dir', default='', help='Thu muc Drive de sao luu last.pt/best.pt sau moi epoch')
     p_tr.add_argument('--resume', default='', help='Duong dan last.pt de chay tiep neu Colab ngat ket noi')
-    p_tr.add_argument('--bo_loc_tuong_quan', action='store_true', help='E2: chi loc MD5, bo qua loc tuong quan anh')
     p_tr.set_defaults(func=train)
 
     p_pr = sub.add_parser('du_doan')
-    p_pr.add_argument('--bien_the', choices=list(BIEN_THE), default='chinh')
-    p_pr.add_argument('--ds', help='Mac dinh lay tap val cua bien the (goi_y_val / m3_e2_val) hoac pio_test / e2_test')
+    p_pr.add_argument('--ds', default='val', help='val hoac test')
     p_pr.add_argument('--trong_so')
     p_pr.add_argument('--imgsz', type=int)
     p_pr.add_argument('--iou', type=float)
@@ -710,7 +429,6 @@ def main():
     p_pr.set_defaults(func=du_doan)
 
     p_im = sub.add_parser('anh')
-    p_im.add_argument('--bien_the', choices=list(BIEN_THE), default='chinh')
     p_im.add_argument('--anh', required=True)
     p_im.add_argument('--trong_so')
     p_im.add_argument('--imgsz', type=int)

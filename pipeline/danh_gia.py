@@ -1,14 +1,13 @@
-"""Danh gia dung chung cho M1, M2, M3 (muc 8.1 Pipeline.md), bai 1: chi PIO.
+"""Danh gia dung chung cho M1, M2, M3 (muc 7 Pipeline.md), bai 1: chi PIO.
 
 Dau vao la file du doan JSON do code cua tung nguoi tao ra (dinh dang: xem pipeline/README.md).
 Moi mo hinh luu MOI khung co diem tu muc rat thap tro len, de chon nguong sau tren val.
-Cac lenh chon_nguong, do, vung_trong deu tu chay kiem_tra truoc; file sai dinh dang hoac thieu anh se bi tu choi.
+Cac lenh chon_nguong, do deu tu chay kiem_tra truoc; file sai dinh dang hoac thieu anh se bi tu choi.
 
 Cac lenh:
   kiem_tra     --du_doan <file.json>                      kiem tra file du doan dung dinh dang chua
-  chon_nguong  --du_doan <val.json> --mo_hinh m3         chon nguong theo MAE tren val (tu tach tu pio_train), ghi vao tham_so.json
-  do           --du_doan <pio_test.json> --mo_hinh m3 [--nhom]   precision, recall, mAP, MAE, MAPE, do lech (+ theo nhom E4)
-  vung_trong   --du_doan <pio_test.json> --mo_hinh m3     ti le vung chuong trong bi bao nham (E5)
+  chon_nguong  --du_doan <val.json> --mo_hinh m3         chon nguong theo MAE tren tap val, ghi vao tham_so.json
+  do           --du_doan <test.json> --mo_hinh m3 [--nhom]   precision, recall, mAP, MAE, MAPE, do lech (E1, + theo nhom E2)
   tong_hop     [--nhan chinh]                             in bang ket qua tu cac file trong ket_qua/bao_cao
 """
 import argparse
@@ -90,7 +89,7 @@ def lay_gt(anh_list):
     return {a: C.doc_gt(a) for a in anh_list}
 
 
-# ---------------- nhom cho E4 ----------------
+# ---------------- nhom cho E2 ----------------
 def nhom_cua(anh, n):
     out = {'mat_do': '<=100' if n <= 100 else ('101-300' if n <= 300 else '>300')}
     m = re.match(r'([A-Z])-W(\d)', os.path.basename(anh))
@@ -126,9 +125,9 @@ def kiem_tra(du_doan, meta):
     """Tra ve (loi, canh_bao). Co loi thi khong cham."""
     from PIL import Image
     loi, cb = [], []
-    for k in ['mo_hinh', 'ds', 'giay_moi_anh']:
+    for k in ['mo_hinh', 'ds']:
         if k not in meta:
-            loi.append(f'meta thieu "{k}" (truyen vao luu_du_doan, vd mo_hinh="m2", ds="pio_test", giay_moi_anh=t)')
+            loi.append(f'meta thieu "{k}" (truyen vao luu_du_doan, vd mo_hinh="m2", ds="test")')
     if 'ds' in meta:
         ds = C.doc_ds(meta['ds'])
         thieu, thua = set(ds) - set(du_doan), set(du_doan) - set(ds)
@@ -171,11 +170,11 @@ def kiem_tra(du_doan, meta):
 
 def main():
     ap_ = argparse.ArgumentParser()
-    ap_.add_argument('lenh', choices=['kiem_tra', 'chon_nguong', 'do', 'vung_trong', 'tong_hop'])
+    ap_.add_argument('lenh', choices=['kiem_tra', 'chon_nguong', 'do', 'tong_hop'])
     ap_.add_argument('--du_doan')
-    ap_.add_argument('--mo_hinh', help='m1 / m2 / m3 (hoac ten bien the, vd m3_e2)')
+    ap_.add_argument('--mo_hinh', help='m1 / m2 / m3')
     ap_.add_argument('--nguong', type=float)
-    ap_.add_argument('--nhom', action='store_true', help='tach ket qua theo nhom (E4)')
+    ap_.add_argument('--nhom', action='store_true', help='tach ket qua theo nhom (E2)')
     ap_.add_argument('--nhan', default='chinh', help='tong_hop: nhan trong ten file du doan test, mac dinh "chinh"')
     a = ap_.parse_args()
 
@@ -191,12 +190,12 @@ def main():
         raise SystemExit('File du doan chua dung dinh dang, sua roi chay lai.')
 
     if a.lenh == 'chon_nguong':
-        # Val do moi nguoi tu tach, nhung phai nam trong pio_train va khong co anh test
-        lan_test = set(du_doan) & set(C.doc_ds('pio_test'))
-        ngoai_train = set(du_doan) - set(C.doc_ds('pio_train'))
-        if lan_test or ngoai_train:
-            raise SystemExit(f'Khong chon nguong: tap val co {len(lan_test)} anh test va {len(ngoai_train)} anh ngoai pio_train. '
-                             'Val phai tach tu pio_train.')
+        # Ca ba mo hinh chon nguong tren dung tap val chung, khong co anh test
+        lan_test = set(du_doan) & set(C.doc_ds('test'))
+        ngoai_val = set(du_doan) - set(C.doc_ds('val'))
+        if lan_test or ngoai_val:
+            raise SystemExit(f'Khong chon nguong: file du doan co {len(lan_test)} anh test va {len(ngoai_val)} anh ngoai tap val. '
+                             'Chi chon nguong tren du doan cua tap val.')
         gts = lay_gt(du_doan)
         th, mae = chon_nguong(du_doan, gts)
         print(f'Nguong chon tren val theo MAE: {th:.4f} (MAE val = {mae:.2f})')
@@ -212,7 +211,7 @@ def main():
         d = dem(du_doan, gts, th)
         d['mAP50'] = ap(du_doan, gts, .5)
         d['mAP50_95'] = float(np.nanmean([ap(du_doan, gts, t) for t in np.arange(.5, .96, .05)]))
-        kq = {'nguong': th, 'giay_moi_anh': meta.get('giay_moi_anh'), 'tong': d}
+        kq = {'nguong': th, 'tong': d}
         in_dong('tong', d)
         print(f"  {'':22s} mAP50={d['mAP50']:.3f}  mAP50-95={d['mAP50_95']:.3f}")
         if a.nhom:
@@ -221,31 +220,16 @@ def main():
             for k, g in gts.items():
                 for loai, gt_nhom in nhom_cua(k, len(g)).items():
                     G[(loai, gt_nhom)][k] = g
-            print('Theo nhom (E4):')
+            print('Theo nhom (E2):')
             for (loai, gt_nhom) in sorted(G):
                 d = dem(du_doan, G[(loai, gt_nhom)], th)
                 kq['nhom'][f'{loai}={gt_nhom}'] = d
                 in_dong(f'{loai}={gt_nhom}', d)
         luu_bao_cao(a.du_doan, 'do', kq)
 
-    elif a.lenh == 'vung_trong':
-        V = json.load(open(os.path.join(C.SPLIT, 'e5_vung_trong.json')))
-        nham = tong = 0
-        for k, (x, y, w) in V.items():
-            if k not in du_doan:
-                continue
-            b, s = du_doan[k]
-            b = b[s >= th]
-            cx, cy = (b[:, 0] + b[:, 2]) / 2, (b[:, 1] + b[:, 3]) / 2
-            tong += 1
-            nham += bool(((cx >= x) & (cx < x + w) & (cy >= y) & (cy < y + w)).any())
-        kq = dict(nguong=th, so_vung=tong, vung_bi_bao_nham=nham, ti_le=nham / max(tong, 1))
-        print(f'Vung chuong trong bi bao nham: {nham}/{tong} = {kq["ti_le"] * 100:.1f}%')
-        luu_bao_cao(a.du_doan, 'vung_trong', kq)
-
 
 def tong_hop(nhan='chinh'):
-    """In bang ket qua chinh (E1 + E5 vung trong) tu cac file bao cao co san."""
+    """In bang ket qua chinh (E1) tu cac file bao cao co san."""
     def lay(ten, *keys):
         f = os.path.join(C.BAO_CAO, ten)
         if not os.path.isfile(f):
@@ -258,17 +242,15 @@ def tong_hop(nhan='chinh'):
     def f(v, kieu='{:.3f}'):
         return kieu.format(v) if isinstance(v, (int, float)) else v
 
-    print(f'Ket qua tren pio_test, file du doan nhan {nhan}')
-    print('| Mo hinh | mAP50 | mAP50-95 | Precision | Recall | MAE | MAPE | Do lech | Vung trong bao nham | Giay/anh |')
-    print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+    print(f'Ket qua tren tap test, file du doan nhan {nhan}')
+    print('| Mo hinh | mAP50 | mAP50-95 | Precision | Recall | MAE | MAPE | Do lech |')
+    print('| --- | --- | --- | --- | --- | --- | --- | --- |')
     for m in ['m1', 'm2', 'm3']:
-        p = f'{m}_{nhan}_pio_test_do.json'
-        q = f'{m}_{nhan}_pio_test_vung_trong.json'
+        p = f'{m}_{nhan}_test_do.json'
         print(f"| {m} | {f(lay(p, 'tong', 'mAP50'))} | {f(lay(p, 'tong', 'mAP50_95'))}"
               f" | {f(lay(p, 'tong', 'precision'))} | {f(lay(p, 'tong', 'recall'))}"
               f" | {f(lay(p, 'tong', 'MAE'), '{:.2f}')} | {f(lay(p, 'tong', 'MAPE'), '{:.1%}')}"
-              f" | {f(lay(p, 'tong', 'do_lech'), '{:+.2f}')} | {f(lay(q, 'ti_le'), '{:.1%}')}"
-              f" | {f(lay(p, 'giay_moi_anh'), '{:.2f}')} |")
+              f" | {f(lay(p, 'tong', 'do_lech'), '{:+.2f}')} |")
     print('Chua co so lieu thi hien "-".')
 
 

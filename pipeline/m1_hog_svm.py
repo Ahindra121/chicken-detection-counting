@@ -4,11 +4,11 @@ Chay lenh tu thu muc goc CV_chicken.
 
 Su dung:
   huan_luyen --C 0.001|0.01|0.1 [--so_vong_hnm 2]
-  du_doan --ds goi_y_val
-  du_doan --ds pio_test --danh_gia_cuoi (chi danh gia cuoi)
+  du_doan --ds val
+  du_doan --ds test --danh_gia_cuoi (chi danh gia cuoi)
 
-Chi dung goi_y_train_con de huan luyen va goi_y_val de chon tham so/nguong.
-Khong dung pio_test truoc khi danh gia cuoi.
+Chi dung tap train de huan luyen va tap val de chon tham so/nguong.
+Khong dung tap test truoc khi danh gia cuoi.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -28,7 +28,7 @@ import cau_hinh as C
 # Dau vao: Khong.
 # Dau ra: Cac hang so dung trong toan bo M1.
 
-SEED = 42
+SEED = 0
 KICH_THUOC_MIEN = 64
 KICH_THUOC_CELL = 8
 SO_BLOCK_MIEN = KICH_THUOC_MIEN // KICH_THUOC_CELL - 1  # 7x7 block cho mien 64x64
@@ -399,9 +399,8 @@ def huan_luyen(args):
     ds_val = C.doc_ds(args.ds_val)
     if set(ds_train) & set(ds_val):
         raise SystemExit("Danh sach train va val bi giao nhau; dung lai de kiem tra split.")
-    if args.ds_train != "goi_y_train_con" or args.ds_val != "goi_y_val":
-        raise SystemExit("M1 bai 1 chi duoc train tren goi_y_train_con va chon tham so tren goi_y_val.")
-    C.kiem_tra_da_don(ds_train)
+    if args.ds_train != "train" or args.ds_val != "val":
+        raise SystemExit("M1 chi duoc train tren tap train va chon tham so tren tap val.")
     os.makedirs(THU_MUC_TRONG_SO, exist_ok=True)
     if args.so_duong_toi_da < 1 or args.ti_le_am < 1 or args.so_vong_hnm < 0 or args.quota_hnm_moi_anh < 1:
         raise SystemExit("Cac quota va so vong phai hop le (duong/am/quota >=1, HNM >=0).")
@@ -476,8 +475,8 @@ def du_doan(args):
         raise SystemExit("Chua co trong so M1. Hay chay huan_luyen truoc hoac truyen --trong_so.")
     mo_hinh = nap_mo_hinh(duong_dan_trong_so)
     ds = C.doc_ds(args.ds)
-    if args.ds == "pio_test" and not args.danh_gia_cuoi:
-        raise SystemExit("Chi duoc du doan pio_test khi co --danh_gia_cuoi (danh gia cuoi).")
+    if args.ds == "test" and not args.danh_gia_cuoi:
+        raise SystemExit("Chi duoc du doan test khi co --danh_gia_cuoi (danh gia cuoi).")
     ket_qua, dong_ho = {}, C.DongHo()
     w = mo_hinh.coef_.ravel().astype(np.float32)
     b = float(mo_hinh.intercept_[0])
@@ -505,8 +504,8 @@ if __name__ == "__main__":
     bo_parser = argparse.ArgumentParser(description="M1 HOG + LinearSVM cho phat hien ga PIO")
     cac_lenh = bo_parser.add_subparsers(dest="lenh", required=True)
     parser_huan_luyen = cac_lenh.add_parser("huan_luyen", help="Huan luyen M1")
-    parser_huan_luyen.add_argument("--ds_train", default="goi_y_train_con")
-    parser_huan_luyen.add_argument("--ds_val", default="goi_y_val")
+    parser_huan_luyen.add_argument("--ds_train", default="train")
+    parser_huan_luyen.add_argument("--ds_val", default="val")
     parser_huan_luyen.add_argument("--C", type=float, default=0.01, choices=[0.001, 0.01, 0.1])
     parser_huan_luyen.add_argument("--so_duong_toi_da", type=int, default=20)
     parser_huan_luyen.add_argument("--ti_le_am", type=int, default=3)
@@ -516,10 +515,10 @@ if __name__ == "__main__":
     parser_huan_luyen.set_defaults(func=huan_luyen)
 
     parser_du_doan = cac_lenh.add_parser("du_doan", help="Du doan tren val hoac test cuoi")
-    parser_du_doan.add_argument("--ds", default="goi_y_val")
+    parser_du_doan.add_argument("--ds", default="val")
     parser_du_doan.add_argument("--trong_so")
     parser_du_doan.add_argument("--nhan", default="chinh")
-    parser_du_doan.add_argument("--danh_gia_cuoi", action="store_true", help="Cho phep du doan pio_test o lan danh gia cuoi")
+    parser_du_doan.add_argument("--danh_gia_cuoi", action="store_true", help="Cho phep du doan test o lan danh gia cuoi")
     parser_du_doan.add_argument("--buoc", type=int, default=BUOC_QUET)
     parser_du_doan.add_argument("--nguong_score", type=float, default=NGUONG_SCORE)
     parser_du_doan.add_argument("--so_luong", type=int, default=SO_LUONG_MAC_DINH)

@@ -126,7 +126,7 @@ def _nap_mo_hinh(ma, info):
     if ma == 'm3':
         import m3_yolo
 
-        model, meta = m3_yolo.tai_mo_hinh('chinh', trong_so=info['trong_so'])
+        model, meta = m3_yolo.tai_mo_hinh(trong_so=info['trong_so'])
     elif ma == 'm2':
         import torch
         import m2_frcnn
@@ -179,7 +179,6 @@ def _chay_raw(ma, info, pil_img):
                 iou=meta['iou'],
                 conf=0.01,
                 max_det=meta['max_det'],
-                clahe=meta['clahe'],
             )
         elif ma == 'm2':
             import torch
@@ -222,8 +221,8 @@ def kiem_tra_chat_luong(pil_img):
     do_net = float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
     anh_cfg = C.doc_tham_so().get('anh', {})
-    nguong_toi = float(anh_cfg.get('toi', 58.6137))
-    nguong_mo = float(anh_cfg.get('mo', 436.4118))
+    nguong_toi = float(anh_cfg.get('toi', 57.9224))
+    nguong_mo = float(anh_cfg.get('mo', 436.4207))
 
     loi = []
     if do_sang < nguong_toi:
