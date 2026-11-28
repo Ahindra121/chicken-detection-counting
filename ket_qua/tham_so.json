@@ -70,5 +70,31 @@
   "nguong": -0.2879999876022339,
   "mae_val": 99.42307692307692,
   "du_doan_val": "m1_C001_val.json"
+ },
+ "m3_train": {
+  "epoch": 56,
+  "trong_so": "ket_qua/trong_so/m3/m3_train_best.pt",
+  "ds_train": "train",
+  "val": "val",
+  "so_anh_train": 1076,
+  "so_anh_val": 208,
+  "imgsz": 960,
+  "batch": 6,
+  "iou": 0.6,
+  "max_det": 1500,
+  "conf_du_doan": 0.01,
+  "epochs_da_chay": 60,
+  "val_mAP50": 0.9624,
+  "val_mAP50_95": 0.6994,
+  "val_yolo_mAP50": 0.968,
+  "val_yolo_mAP50_95": 0.7002,
+  "ultralytics": "8.4.212",
+  "git_commit": "a5dfa19",
+  "seed": 0
+ },
+ "m3": {
+  "nguong": 0.39399999380111694,
+  "mae_val": 10.51923076923077,
+  "du_doan_val": "m3_chinh_val.json"
  }
 }
