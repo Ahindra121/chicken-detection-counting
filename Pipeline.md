@@ -68,7 +68,7 @@ Không có bước xử lý ảnh riêng (không thu nhỏ trước, không ch�
 | Bước                                  | Nơi đặt                                                     |
 | ------------------------------------- | ----------------------------------------------------------- |
 | Chia train/val/test                   | `preprocessing/chia_tap.py` (`--seed`)                      |
-| M1 · HOG + SVM (lấy mẫu, `LinearSVC`) | `pipeline/m1_hog_svm.py` (`SEED`)                           |
+| M1 · HOG + SVM (lấy mẫu, `LinearSVC`) | `pipeline/m1_cai_tien.py` (`SEED`)                          |
 | M2 · Faster R-CNN                     | `pipeline/m2_frcnn.py` (`random.seed`, `torch.manual_seed`) |
 | M3 · YOLOv8n                          | `pipeline/m3_yolo.py` (`--seed`)                            |
 
@@ -97,10 +97,11 @@ Mỗi thành viên tự cài đặt mô hình của mình. Các tham số dướ
 
 **M1 · HOG + SVM**
 
-- Ô dương 64×64 quanh từng con gà (tối đa 20 con mỗi ảnh, thêm bản lật ngang), ô âm gấp 3 lần ở vùng không có gà (IoU dưới 0,1).
-- HOG (`skimage.feature.hog`): ô 8×8, khối 2×2, 9 hướng, 1.764 chiều. `LinearSVC`, thử `C` = 0,001; 0,01; 0,1.
-- Khai thác mẫu âm khó 2 vòng trên ảnh train.
-- Phát hiện: kim tự tháp ảnh hệ số 1,25, tỉ lệ 0,41–2,44 (gà 26–156 px), NMS IoU 0,3.
+- 3 cửa sổ: vuông 64×64, ngang 72×56, dọc 56×72, mỗi cửa sổ một `LinearSVC`. Mẫu dương chọn cửa sổ theo tỉ lệ khung thật (ngưỡng 1,14).
+- Mẫu dương: tối đa 30 con mỗi ảnh, thêm lật ngang, lật dọc, xoay 90° và 270°. Mẫu âm gấp 2 lần.
+- Đặc trưng mỗi khối 16×16: HOG 36 số (ô 8×8, khối 2×2, 9 hướng, `transform_sqrt`) + độ sáng 2 số (trung bình, độ lệch chuẩn sau khi chuẩn hóa theo ảnh) + màu HSV 3 số.
+- Khai thác mẫu âm khó 3 vòng trên ảnh train (tối đa 60 mẫu mỗi ảnh). Thử `C` = 0,001; 0,01; 0,1.
+- Phát hiện: kim tự tháp ảnh hệ số 1,25, tỉ lệ 0,41–2,44, NMS IoU 0,4.
 
 **M2 · Faster R-CNN**
 
@@ -143,6 +144,14 @@ Cả ba train trên `train`, chọn tham số và ngưỡng trên `val` (208 ả
 | M2      | Epoch 16/20 (mAP50–95 val 0,584) | 0,520 | 25,46 |
 | M3      | Epoch 56/60 (mAP50–95 val 0,699) | 0,394 | 10,52 |
 
+M1 chọn `C` trên val (`m1_caitien_train.ipynb`):
+
+| `C`   | Ngưỡng | MAE val |
+| ----- | ------ | ------- |
+| 0,001 | 0,332  | 71,33   |
+| 0,01  | 0,224  | 71,20   |
+| 0,1   | 0,229  | **70,88** |
+
 ### 8.2. E1 – Kết quả chính trên test (điền sau khi chạy, `danh_gia.py tong_hop`)
 
 | Mô hình           | MAE | MAPE | Độ lệch | Precision | Recall | mAP50 | mAP50–95 |
@@ -159,9 +168,29 @@ Cả ba train trên `train`, chọn tham số và ngưỡng trên `val` (208 ả
 | M2  | 9,05 | 9,82 | 65,93 | 36,51 | 6,68 |
 | M3  | 4,12 | 8,22 | 26,48 | 17,12 | 2,20 |
 
+MAE theo tuần tuổi (test):
+
+|     | Tuần 1 | Tuần 2 | Tuần 3 | Tuần 4 | Tuần 5 | Tuần 6 |
+| --- | ------ | ------ | ------ | ------ | ------ | ------ |
+| Số ảnh | 41 | 36 | 36 | 48 | 7 | 35 |
+| M1  | 90,15 | 81,03 | 67,36 | 66,54 | 33,14 | 51,20 |
+| M2  | 71,37 | 35,39 | 12,33 | 5,56 | 4,29 | 11,77 |
+| M3  | 23,22 | 16,42 | 9,75 | 4,06 | 4,71 | 9,26 |
+
+### 8.4. M1 trước và sau cải tiến (test)
+
+| M1                | MAE val | MAE test | MAPE | Độ lệch | Precision | Recall | mAP50 | mAP50–95 |
+| ----------------- | ------- | -------- | ---- | ------- | --------- | ------ | ----- | -------- |
+| Bản gốc (1 cửa sổ, HOG) | 99,42 | 106,90 | 121,8% | −13,83 | 0,319 | 0,301 | 0,205 | 0,048 |
+| Bản cải tiến      | 70,88 | 70,23 | 66,1% | −14,58 | 0,542 | 0,508 | 0,500 | 0,194 |
+
 ## 9. Nhận xét và kết luận
 
-Chưa có, viết sau khi chạy xong.
+- M3 tốt nhất ở mọi chỉ số (MAE 12,05), M2 thứ hai (26,37), M1 kém xa (70,23).
+- Bản cải tiến giúp M1 giảm MAE test từ 106,90 xuống 70,23 và tăng mAP50 từ 0,205 lên 0,500, nhưng vẫn sai gần gấp 3 lần M2.
+- Với M1, giá trị `C` ảnh hưởng ít (MAE val 70,88–71,33).
+- Cả ba sai nhiều nhất ở ảnh trên 300 con và ở tuần 1 (gà nhỏ, đông).
+- M1 đếm thiếu ở chuồng C (lệch −46,70) và đếm thừa ở chuồng P (+47,80); độ lệch chung nhỏ (−14,58) chỉ vì hai bên bù trừ nhau.
 
 ## 10. Hạn chế
 
@@ -169,7 +198,8 @@ Chưa có, viết sau khi chạy xong.
 - **PIO ảnh nào cũng có gà,** nên chưa đo được báo nhầm trên ảnh không có gà hoặc ảnh không liên quan.
 - **PIO không tách được theo camera,** nên train và test có thể cùng góc camera. Kết quả có thể kém hơn khi gặp chuồng mới.
 - **Chỉ có ảnh từ trên xuống;** ảnh chụp ngang nằm ngoài phạm vi.
-- Các hạn chế rút ra từ kết quả: chưa có, bổ sung sau khi chạy.
+- **M1 sai số còn lớn** (MAPE 66,1%), chưa dùng được để đếm thực tế.
+- **Ảnh rất đông (trên 300 con) và gà tuần 1** là điểm yếu chung của cả ba mô hình.
 
 ## 11. Tài liệu tham khảo
 

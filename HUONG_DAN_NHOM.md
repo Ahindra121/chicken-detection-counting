@@ -57,16 +57,15 @@ Ra kết quả khác thì báo nhóm, **không tự chia lại tập**.
 
 ### M1 (HOG + SVM)
 
-- Train lại bằng `pipeline/m1_hog_svm.py`:
+- Bản chính là `pipeline/m1_cai_tien.py` (3 cửa sổ, HOG + độ sáng + màu HSV, 3 vòng HNM), chạy theo `m1_caitien_train.ipynb`:
 
   ```bash
-  python pipeline/m1_hog_svm.py huan_luyen --C 0.01      # thu C = 0.001 / 0.01 / 0.1
-  python pipeline/m1_hog_svm.py du_doan --ds val
-  python pipeline/m1_hog_svm.py du_doan --ds test --danh_gia_cuoi
+  python pipeline/m1_cai_tien.py huan_luyen --C 0.1      # da thu C = 0.001 / 0.01 / 0.1 tren val
+  python pipeline/m1_cai_tien.py du_doan --ds val
+  python pipeline/m1_cai_tien.py du_doan --ds test --danh_gia_cuoi
   ```
 
-- Seed đã đổi từ 42 thành 0.
-- Có thêm file tham khảo `pipeline/m1_tham_khao.py`, viết lại từ bản chạy thử trước đây, khác bản chính ở 3 điểm: mẫu dương cắt ô vuông, mẫu âm khó lấy từ khung phát hiện thật, HOG bật `transform_sqrt`. Muốn so với bản chính thì **chỉ so trên `val`**, không so trên test.
+- Seed 0. Kết quả: MAE val 70,88, MAE test 70,23 (bản gốc 106,90).
 
 ### M2 (Faster R-CNN)
 
