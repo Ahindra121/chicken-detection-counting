@@ -24,14 +24,26 @@
   "du_doan_val": "m2_chinh_val.json"
  },
  "m1_train": {
-  "C": 0.001,
-  "trong_so": "ket_qua/trong_so/m1/m1_C0.001.npz",
+  "C": 0.1,
+  "trong_so": "ket_qua/trong_so/m1/m1_cai_tien.npz",
   "ds_train": "train",
-  "ds_val": "val",
   "seed": 0,
-  "kich_thuoc_mien": 64,
-  "so_duong_toi_da": 40,
-  "ti_le_am": 3,
+  "cua_so": {
+   "vuong": [
+    64,
+    64
+   ],
+   "ngang": [
+    72,
+    56
+   ],
+   "doc": [
+    56,
+    72
+   ]
+  },
+  "nguong_ti_le": 1.14,
+  "le": 1.1,
   "hog": {
    "orientations": 9,
    "pixels_per_cell": [
@@ -43,14 +55,13 @@
     2
    ],
    "block_norm": "L2-Hys",
-   "transform_sqrt": true,
-   "feature_vector": true
+   "transform_sqrt": true
   },
-  "so_vong_hnm": 2,
-  "quota_hnm_moi_anh": 60,
-  "tyle_min": 0.41,
-  "tyle_max": 2.44,
-  "he_so_pyramid": 1.25,
+  "dac_trung_khoi": "HOG 36 + sang 2 + mau HSV 3",
+  "so_duong": 30,
+  "ti_le_am": 2,
+  "so_vong_hnm": 3,
+  "quota_hnm": 60,
   "day_tyle": [
    0.4099999964237213,
    0.512499988079071,
@@ -62,14 +73,13 @@
    1.9550323486328125,
    2.4437904357910156
   ],
-  "buoc_quet": 8,
-  "iou_nms": 0.3,
+  "iou_nms": 0.4,
   "nguong_score_loc": -0.5
  },
  "m1": {
-  "nguong": -0.2879999876022339,
-  "mae_val": 99.42307692307692,
-  "du_doan_val": "m1_C001_val.json"
+  "nguong": 0.2290000021457672,
+  "mae_val": 70.875,
+  "du_doan_val": "m1_cai_tien_C1_val.json"
  },
  "m3_train": {
   "epoch": 56,
@@ -96,5 +106,63 @@
   "nguong": 0.39399999380111694,
   "mae_val": 10.51923076923077,
   "du_doan_val": "m3_chinh_val.json"
+ },
+ "m1_cai_tien_train": {
+  "C": 0.1,
+  "trong_so": "ket_qua/trong_so/m1/m1_cai_tien.npz",
+  "ds_train": "train",
+  "seed": 0,
+  "cua_so": {
+   "vuong": [
+    64,
+    64
+   ],
+   "ngang": [
+    72,
+    56
+   ],
+   "doc": [
+    56,
+    72
+   ]
+  },
+  "nguong_ti_le": 1.14,
+  "le": 1.1,
+  "hog": {
+   "orientations": 9,
+   "pixels_per_cell": [
+    8,
+    8
+   ],
+   "cells_per_block": [
+    2,
+    2
+   ],
+   "block_norm": "L2-Hys",
+   "transform_sqrt": true
+  },
+  "dac_trung_khoi": "HOG 36 + sang 2 + mau HSV 3",
+  "so_duong": 30,
+  "ti_le_am": 2,
+  "so_vong_hnm": 3,
+  "quota_hnm": 60,
+  "day_tyle": [
+   0.4099999964237213,
+   0.512499988079071,
+   0.640625,
+   0.80078125,
+   1.0009765625,
+   1.251220703125,
+   1.56402587890625,
+   1.9550323486328125,
+   2.4437904357910156
+  ],
+  "iou_nms": 0.4,
+  "nguong_score_loc": -0.5
+ },
+ "m1_cai_tien": {
+  "nguong": 0.2290000021457672,
+  "mae_val": 70.875,
+  "du_doan_val": "m1_cai_tien_C1_val.json"
  }
 }
