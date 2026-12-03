@@ -239,8 +239,8 @@ def kiem_tra_chat_luong(pil_img):
     }
 
 
-def ve_khung(pil_img, boxes, scores, hien_diem=False):
-    """B5: Ve khung manh quanh tung con ga; mac dinh an chu diem tin cay de tranh che ga."""
+def ve_hop(pil_img, boxes, scores, hien_diem=False):
+    """B5: Ve hop gioi han manh quanh tung con ga; mac dinh an chu diem tin cay de tranh che ga."""
     img = pil_img.convert('RGB').copy()
     draw = ImageDraw.Draw(img)
     w, h = img.size
@@ -270,10 +270,10 @@ def xuat_ket_qua(ban_ghi, tien_to='demo'):
                 rec['anh'], rec['mo_hinh'], rec['trang_thai'], rec['so_ga'],
                 rec['nguong'], rec['do_sang'], rec['do_net'],
             ]
-            if not rec['khung']:
+            if not rec['hop']:
                 w.writerow(base_cols + ['', '', '', '', '', '', '', ''])
             else:
-                for idx, bx in enumerate(rec['khung'], start=1):
+                for idx, bx in enumerate(rec['hop'], start=1):
                     w.writerow(base_cols + [
                         idx, bx['x1'], bx['y1'], bx['x2'], bx['y2'],
                         bx['rong'], bx['cao'], bx['do_tin_cay'],
@@ -282,10 +282,10 @@ def xuat_ket_qua(ban_ghi, tien_to='demo'):
 
 
 def _dong_goi_ban_ghi(ten_anh, ma, nguong, chat_luong, boxes, scores, giay):
-    khung = []
+    hop = []
     for (x1, y1, x2, y2), sc in zip(boxes, scores):
         x1, y1, x2, y2 = float(x1), float(y1), float(x2), float(y2)
-        khung.append({
+        hop.append({
             'x1': round(x1, 1),
             'y1': round(y1, 1),
             'x2': round(x2, 1),
@@ -298,12 +298,12 @@ def _dong_goi_ban_ghi(ten_anh, ma, nguong, chat_luong, boxes, scores, giay):
         'anh': ten_anh,
         'mo_hinh': ma,
         'trang_thai': 'hop_le' if chat_luong['hop_le'] else f"loi: {chat_luong['ly_do']}",
-        'so_ga': len(khung) if chat_luong['hop_le'] else 0,
+        'so_ga': len(hop) if chat_luong['hop_le'] else 0,
         'nguong': round(float(nguong), 4),
         'do_sang': chat_luong['do_sang'],
         'do_net': chat_luong['do_net'],
         'giay': giay,
-        'khung': khung,
+        'hop': hop,
     }
 
 
@@ -328,7 +328,7 @@ def chay_mot_anh(pil_img, ma, nguong, hien_diem, bo_qua_check_anh):
     keep = scores_raw >= float(nguong)
     boxes = boxes_raw[keep]
     scores = scores_raw[keep]
-    anh_ve = ve_khung(pil_img, boxes, scores, hien_diem=hien_diem)
+    anh_ve = ve_hop(pil_img, boxes, scores, hien_diem=hien_diem)
 
     cl_rec = dict(cl)
     if not cl_rec['hop_le'] and bo_qua_check_anh:
@@ -386,7 +386,7 @@ def chay_nhieu_anh(files, dir_files, ma, nguong, hien_diem, bo_qua_check_anh):
         keep = scores_raw >= float(nguong)
         boxes = boxes_raw[keep]
         scores = scores_raw[keep]
-        anh_ve = ve_khung(pil_img, boxes, scores, hien_diem=hien_diem)
+        anh_ve = ve_hop(pil_img, boxes, scores, hien_diem=hien_diem)
         gallery.append((anh_ve, f'{ten}: {len(boxes)} con'))
 
         cl_rec = dict(cl)
@@ -491,7 +491,7 @@ def tao_ung_dung():
             )
             cb_hien_diem = gr.Checkbox(
                 value=False,
-                label='Hiện điểm tin cậy trên khung (khuyên tắt với ảnh đông gà)',
+                label='Hiện điểm tin cậy trên hộp giới hạn (khuyên tắt với ảnh đông gà)',
             )
             cb_bo_qua_check = gr.Checkbox(
                 value=False,
@@ -501,7 +501,7 @@ def tao_ung_dung():
         with gr.Tab('1. Thử 1 ảnh'):
             with gr.Row():
                 inp_img = gr.Image(type='pil', label='Ảnh chuồng gà (.jpg, .png)')
-                out_img = gr.Image(type='pil', label='Kết quả khoanh khung')
+                out_img = gr.Image(type='pil', label='Kết quả vẽ hộp giới hạn')
             btn_run_one = gr.Button('Đếm gà trên ảnh', variant='primary', interactive=san_sang_bd)
             out_msg_one = gr.Textbox(label='Thông tin kết quả', lines=2)
             with gr.Row():
@@ -521,7 +521,7 @@ def tao_ung_dung():
                 )
             btn_run_batch = gr.Button('Chạy hàng loạt', variant='primary', interactive=san_sang_bd)
             out_msg_batch = gr.Textbox(label='Tổng hợp', lines=1)
-            out_gallery = gr.Gallery(label='Ảnh đã khoanh khung', columns=3)
+            out_gallery = gr.Gallery(label='Ảnh đã vẽ hộp giới hạn', columns=3)
             out_table = gr.Dataframe(
                 headers=['Ảnh', 'Trạng thái', 'Số gà', 'Độ sáng', 'Độ nét', 'Giây'],
                 label='Bảng kết quả từng ảnh',
