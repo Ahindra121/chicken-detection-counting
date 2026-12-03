@@ -1,89 +1,71 @@
 # Đếm gà trong chuồng trên bộ PIO
 
-**Bài toán:** cho một ảnh chụp từ camera trần chuồng gà, đếm số con gà trong ảnh. Mô hình phát hiện từng con (bounding box), số gà = số khung. So sánh ba mô hình M1 HOG + SVM, M2 Faster R-CNN, M3 YOLOv8n; chỉ số chính là **MAE số gà** trên tập test.
+Đồ án môn Thị giác máy tính. Cho một ảnh chụp từ camera trần chuồng gà thịt, đếm số con gà trong ảnh.
 
-Đồ án chỉ dùng bộ PIO (gà thịt lông trắng, camera trần chuồng nuôi), giữ nguyên bản gốc của tác giả, không sửa file nào.
+- **Cách đếm:** phát hiện từng con bằng bounding box, số gà = số hộp có độ tin cậy từ ngưỡng trở lên.
+- **Ba mô hình so sánh:** M1 HOG + SVM, M2 Faster R-CNN, M3 YOLOv8n.
+- **Chỉ số chính:** MAE số gà trên tập test. Chỉ số phụ: MAPE, độ lệch, Precision, Recall, mAP50, mAP50–95.
+- **Dữ liệu:** chỉ dùng bộ PIO (gà thịt lông trắng, camera trần), giữ nguyên bản gốc của tác giả.
 
-Mọi lệnh chạy từ thư mục gốc `CV_chicken`. Mỗi dòng trong file danh sách là đường dẫn ảnh tính từ thư mục gốc. Nhãn nằm ở cùng chỗ, thay `/images/` bằng `/labels/` và đuôi `.jpg` bằng `.txt`.
+Thiết kế chi tiết, kết quả đầy đủ và hạn chế: [Pipeline.md](Pipeline.md). Quy ước dữ liệu, file dự đoán và cách chấm: [pipeline/README.md](pipeline/README.md).
 
-Thứ tự cho thành viên mới: **cài môi trường → lấy dữ liệu → chạy phần mô hình của mình** theo [pipeline/README.md](pipeline/README.md). Tài liệu thiết kế: [Pipeline.md](Pipeline.md).
+## Kết quả
 
-## Cài môi trường
+Cả ba mô hình train trên `train`, chọn tham số và ngưỡng trên `val`, test một lần trên `test` (203 ảnh).
 
-Python 3.11. Người làm M2, M3 cần card NVIDIA.
+| Mô hình           | Ngưỡng | MAE test | MAPE  | Độ lệch | Precision | Recall | mAP50 | mAP50–95 |
+| ----------------- | ------ | -------- | ----- | ------- | --------- | ------ | ----- | -------- |
+| M1 · HOG + SVM    | 0,229  | 70,23    | 66,1% | −14,58  | 0,542     | 0,508  | 0,500 | 0,194    |
+| M2 · Faster R-CNN | 0,520  | 26,37    | 9,8%  | −14,54  | 0,927     | 0,869  | 0,879 | 0,582    |
+| M3 · YOLOv8n      | 0,394  | **12,05** | **5,1%** | +0,41 | 0,936     | 0,938  | 0,963 | 0,702    |
 
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
-python -c "import torch; print(torch.cuda.is_available())"     # M2, M3: phai in True
-```
+MAE test theo mật độ:
 
-Mọi lệnh sau đều chạy khi đã `activate` môi trường này. `pandas` và `scikit-learn` được giữ ở bản cũ vì có máy Windows chặn DLL của bản mới (lỗi `An Application Control policy has blocked this file`). Gặp lỗi này với gói khác thì thử bản cũ hơn của gói đó và báo cả nhóm để cùng sửa `requirements.txt`.
+|     | ≤ 100 con | 101–300 con | Trên 300 con |
+| --- | --------- | ----------- | ------------ |
+| M1  | 49,01     | 69,90       | 99,07        |
+| M2  | 9,05      | 9,82        | 65,93        |
+| M3  | 4,12      | 8,22        | 26,48        |
+
+- M3 tốt nhất ở mọi chỉ số, M2 thứ hai, M1 kém xa.
+- Cả ba sai nhiều nhất ở ảnh rất đông (trên 300 con) và gà tuần 1 (gà nhỏ).
+
+Kết quả theo chuồng và tuần tuổi xem [Pipeline.md](Pipeline.md) mục 8. Số liệu gốc nằm trong `ket_qua/bao_cao/` và `ket_qua/tham_so.json`.
 
 ## Cấu trúc
 
 | Thư mục / file | Nội dung |
 | --- | --- |
-| `Datasets/PIO/` | Bộ PIO **bản gốc** của tác giả: 1.487 ảnh (`images/train` 1.035, `images/val` 452), nhãn YOLO. **Không sửa, không đưa lên GitHub**, lấy theo mục "Lấy dữ liệu" |
-| `splits/train.txt`, `val.txt`, `test.txt` | Cách chia train/val/test của nhóm (đã khóa) |
-| `splits/pio_md5.txt` | MD5 từng ảnh, để kiểm tra mọi người dùng cùng một bộ ảnh |
-| `splits/chia_tap.json` | Tham số đã dùng khi chia và từng ảnh: chuồng, tuần, số con, nhóm, tập |
-| `preprocessing/chia_tap.py` | Chia tập (chạy một lần, đã chạy xong) |
-| `preprocessing/tien_xu_ly.py` | Kiểm tra MD5, kiểm tra ảnh, nhãn và các tập; tính ngưỡng ảnh cho demo |
-| `pipeline/` | Phần chung: `cau_hinh.py` (đọc dữ liệu, lưu dự đoán), `danh_gia.py` (chấm điểm), và code ba mô hình. Quy ước trong [pipeline/README.md](pipeline/README.md) |
-| `demo.py` | Giao diện Gradio: chọn mô hình, đưa ảnh vào, nhận số gà và ảnh có khung |
-| `ket_qua/` | Tạo ra khi chạy: `tham_so.json`, `bao_cao/` (lên GitHub); trọng số, dự đoán, dữ liệu tạm (không lên GitHub) |
+| `Datasets/PIO/` | Bộ PIO bản gốc (không có trên GitHub, xem mục "Lấy dữ liệu") |
+| `splits/` | Cách chia train/val/test đã khóa: `train.txt`, `val.txt`, `test.txt`; `pio_md5.txt` để kiểm tra ảnh; `chia_tap.json` lưu tham số chia và thông tin từng ảnh |
+| `preprocessing/chia_tap.py` | Chia tập (đã chạy một lần, seed 0) |
+| `preprocessing/tien_xu_ly.py` | Kiểm tra MD5, kiểm tra ảnh và nhãn, tính ngưỡng ảnh tối/mờ cho demo |
+| `pipeline/cau_hinh.py` | Hàm dùng chung: đọc danh sách ảnh, đọc nhãn, lưu dự đoán, ghi tham số |
+| `pipeline/danh_gia.py` | Chấm điểm chung cho cả ba mô hình: kiểm tra file dự đoán, chọn ngưỡng trên val, đo trên test |
+| `pipeline/m1_cai_tien.py` | M1: HOG + đặc trưng sáng, màu HSV, `LinearSVC`, quét cửa sổ trượt, hard negative mining |
+| `pipeline/m2_frcnn.py` | M2: Faster R-CNN ResNet-50 FPN (torchvision) |
+| `pipeline/m3_yolo.py` | M3: YOLOv8n (ultralytics) |
+| `m1_caitien_train.ipynb`, `colab_m3_train.ipynb` | Notebook train M1 và M3 (Colab) |
+| `demo.py` | Giao diện Gradio: chọn mô hình, đưa ảnh vào, nhận số gà và ảnh có hộp |
+| `ket_qua/` | `tham_so.json` (tham số, ngưỡng đã chọn), `bao_cao/` (kết quả test). Trọng số và file dự đoán không có trên GitHub |
 
-Thư mục `train/val` trong `Datasets/PIO/images` là cách chia của tác giả, **không dùng**: 59/452 ảnh `val` gốc trùng hệt ảnh `train` gốc. Cách chia của đồ án nằm trong `splits/`.
+## Dữ liệu
 
-## Lấy dữ liệu
+Bộ PIO: 1.487 ảnh 1920×1080 từ chuồng thương mại `C`, chuồng thử nghiệm `P` và 19 ảnh `K`; gà tuần tuổi 1–6; nhãn YOLO một lớp. Mỗi ảnh có từ 1 đến 1.151 con (trung vị 179).
 
-1. Tải bộ PIO gốc tại https://doi.org/10.5281/zenodo.16686320 (không cần `Videos 2023.rar` và `0002.mp4`), hoặc lấy file nhóm đã gửi qua Google Drive.
-2. Giải nén sao cho có đúng `Datasets/PIO/images/{train,val}` và `Datasets/PIO/labels/{train,val}`. Trong file nén của tác giả, dữ liệu nằm trong thư mục `data/`: đổi tên `data` thành `PIO` rồi đặt vào `Datasets/`.
-3. Chạy kiểm tra:
+Cách chia `train/val` có sẵn của tác giả **không dùng** vì 59/452 ảnh val trùng hệt ảnh train. Đồ án chia lại một lần (`preprocessing/chia_tap.py`, seed 0):
 
-```bash
-python preprocessing/tien_xu_ly.py kiem_tra_md5   # phai in: GIONG BAN NHOM DA DUNG
-python preprocessing/tien_xu_ly.py kiem_tra       # phai in: KHONG CO LOI
-```
+1. Gom ảnh gần giống thành nhóm (trùng MD5 hoặc tương quan ảnh xám 64×36 trên 0,85). Cả nhóm luôn vào cùng một tập.
+2. Phân tầng theo chuồng–tuần, chia theo tỉ lệ mục tiêu 70/15/15. Ảnh `K` không có tuần nên vào hết train.
+3. Kiểm tra: tương quan lớn nhất giữa hai tập đều dưới 0,85.
 
-Không cần chạy `chia_tap.py`: các file `splits/*` đã có trong repo. `kiem_tra_md5` ra `KHAC BAN CU` thì ảnh trên máy khác bản nhóm đã dùng (tải lỗi, lấy nhầm bản, hoặc tác giả đổi dữ liệu); báo cả nhóm, **không tự chia lại**.
+| Tập | Dùng để | Số ảnh | Số con | Con/ảnh (ít nhất / trung vị / nhiều nhất) |
+| --- | --- | --- | --- | --- |
+| `train` | Train cả ba mô hình | 1.076 | 232.642 | 1 / 177 / 1.151 |
+| `val` | Chọn tham số và ngưỡng đếm | 208 | 47.063 | 3 / 179 / 941 |
+| `test` | Đánh giá, chỉ chạy một lần | 203 | 47.578 | 2 / 192 / 923 |
 
-## Cách chia train/val/test
-
-`preprocessing/chia_tap.py` (seed 0) chia một lần ra ba tập, tỉ lệ mục tiêu 70/15/15:
-
-| Bước | Cách làm |
-| --- | --- |
-| 1. Gom nhóm ảnh | Hai ảnh cùng nhóm nếu trùng MD5 hoặc tương quan ảnh xám 64×36 trên 0,85 (gom bắc cầu). Được 1.015 nhóm, nhóm lớn nhất 101 ảnh. Cả nhóm luôn vào cùng một tập, để ảnh gần trùng không nằm ở cả train và test |
-| 2. Phân tầng | Theo chuồng–tuần (C-W1 ... P-W6). 19 ảnh `K` không có tuần nên vào hết train |
-| 3. Chia | Trong mỗi tầng, xáo các nhóm, xếp nhóm lớn trước, lần lượt đưa vào tập đang thiếu nhiều nhất so với 70/15/15 (tính theo số ảnh) |
-| 4. Kiểm tra | Không nhóm nào bị tách. Tương quan lớn nhất giữa hai tập: test–train 0,847, val–train 0,848, test–val 0,848 (đều dưới 0,85) |
-
-Không chạy lại `chia_tap.py`: chia lại thì test thay đổi, kết quả cũ không so được nữa.
-
-## Các tập
-
-| File | Dùng để | Số ảnh | Tỉ lệ | Số con | Con/ảnh (ít nhất / trung vị / nhiều nhất) | Ảnh trên 300 con |
-| --- | --- | --- | --- | --- | --- | --- |
-| `train.txt` | Train chung của cả ba mô hình | 1.076 | 72,4% | 232.642 | 1 / 177 / 1.151 | 275 |
-| `val.txt` | Val chung: chọn `C`, số epoch, ngưỡng đếm | 208 | 14,0% | 47.063 | 3 / 179 / 941 | 55 |
-| `test.txt` | Test, **chỉ chạy một lần** | 203 | 13,7% | 47.578 | 2 / 192 / 923 | 61 |
-
-Train hơi quá 70% vì ảnh `K` vào hết train và có nhóm ảnh gần giống rất lớn không chia nhỏ được. Khi dự đoán phải cho phép ít nhất 1.500 khung mỗi ảnh.
-
-Số ảnh theo chuồng và tuần (train / val / test):
-
-| Tuần | Chuồng C | Chuồng P |
-| --- | --- | --- |
-| 1 | 114 / 23 / 22 | 91 / 20 / 19 |
-| 2 | 203 / 29 / 29 | 32 / 7 / 7 |
-| 3 | 131 / 27 / 26 | 47 / 10 / 10 |
-| 4 | 121 / 26 / 26 | 101 / 22 / 22 |
-| 5 | 12 / 3 / 2 | 28 / 5 / 5 |
-| 6 | 152 / 30 / 29 | 25 / 6 / 6 |
-| `K` | 19 / 0 / 0 | |
+Vì ảnh có tới 1.151 con, khi dự đoán phải cho phép ít nhất 1.500 hộp mỗi ảnh (`C.MAX_DET`).
 
 ## Thí nghiệm
 
@@ -92,4 +74,79 @@ Số ảnh theo chuồng và tuần (train / val / test):
 | **E1 – Kết quả chính** | Train trên `train`, chọn tham số và ngưỡng trên `val`, test một lần trên `test` |
 | **E2 – Theo nhóm** | Chia kết quả test của E1 theo mật độ (≤ 100, 101–300, trên 300 con), chuồng, tuần tuổi |
 
-Mọi bước dùng seed 0, mỗi mô hình train một lần. Mỗi người train trên máy của mình; đồ án chỉ so sánh kết quả đếm, không so sánh tốc độ.
+Mọi bước dùng seed 0, mỗi mô hình train một lần. Ngưỡng đếm chọn bằng MAE nhỏ nhất trên val.
+
+## Cài đặt
+
+Python 3.11. M2, M3 cần card NVIDIA (CUDA 12.1).
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
+python -c "import torch; print(torch.cuda.is_available())"     # M2, M3: phai in True
+```
+
+`pandas` 2.2.3 và `scikit-learn` 1.6.1 được giữ ở bản cũ vì một số máy Windows chặn DLL của bản mới (lỗi `An Application Control policy has blocked this file`).
+
+## Lấy dữ liệu
+
+1. Tải bộ PIO tại https://doi.org/10.5281/zenodo.16686320 (không cần `Videos 2023.rar` và `0002.mp4`).
+2. Giải nén, đổi tên thư mục `data` thành `PIO` rồi đặt vào `Datasets/`, sao cho có `Datasets/PIO/images/{train,val}` và `Datasets/PIO/labels/{train,val}`.
+3. Kiểm tra:
+
+```bash
+python preprocessing/tien_xu_ly.py kiem_tra_md5   # phai in: GIONG BAN NHOM DA DUNG
+python preprocessing/tien_xu_ly.py kiem_tra       # phai in: KHONG CO LOI
+```
+
+Không chạy lại `chia_tap.py`: chia lại thì tập test thay đổi, kết quả không so được nữa.
+
+## Cách chạy
+
+Mọi lệnh chạy từ thư mục gốc repo, bằng đường dẫn file (không dùng `python -m`).
+
+**Train và dự đoán** (tham số đã chọn được ghi vào `ket_qua/tham_so.json`, dự đoán lưu ở `ket_qua/du_doan/`):
+
+```bash
+# M1
+python pipeline/m1_cai_tien.py huan_luyen --C 0.1
+python pipeline/m1_cai_tien.py du_doan --ds val --nhan chinh
+
+# M2
+python pipeline/m2_frcnn.py train
+python pipeline/m2_frcnn.py du_doan --ds val
+
+# M3
+python pipeline/m3_yolo.py train
+python pipeline/m3_yolo.py du_doan --ds val
+```
+
+**Chọn ngưỡng trên val, rồi test một lần** (ví dụ M3; M1, M2 đổi tên file và `--mo_hinh`):
+
+```bash
+python pipeline/danh_gia.py kiem_tra    --du_doan ket_qua/du_doan/m3_chinh_val.json
+python pipeline/danh_gia.py chon_nguong --du_doan ket_qua/du_doan/m3_chinh_val.json --mo_hinh m3
+
+python pipeline/m3_yolo.py du_doan --ds test
+python pipeline/danh_gia.py do --du_doan ket_qua/du_doan/m3_chinh_test.json --mo_hinh m3 --nhom   # E1 + E2
+python pipeline/danh_gia.py tong_hop                                                               # bang so sanh ba mo hinh
+```
+
+M1 dự đoán test cần thêm cờ `--danh_gia_cuoi`.
+
+**Demo:** cần có trọng số trong `ket_qua/trong_so/` và ngưỡng trong `ket_qua/tham_so.json`.
+
+```bash
+python demo.py
+```
+
+Demo kiểm tra ảnh quá tối hoặc quá mờ, chạy mô hình đã chọn, vẽ hộp lên ảnh, hiện số gà và xuất kết quả ra JSON, CSV. Có thể đổi ngưỡng bằng thanh trượt và chạy cả thư mục ảnh.
+
+## Tài liệu tham khảo
+
+- Boniche và cộng sự (2026). PIO, A Large-Scale Dataset for Broiler Chicken Detection under Real Poultry Farming Conditions. _Scientific Data_.
+- [PIO dataset – Zenodo](https://doi.org/10.5281/zenodo.16686320), CC BY 4.0.
+- Dalal và Triggs (2005). Histograms of Oriented Gradients for Human Detection. _CVPR_.
+- Ren và cộng sự (2015). Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks. _NeurIPS_.
+- Ultralytics YOLOv8.

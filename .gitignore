@@ -21,3 +21,9 @@ __pycache__/
 *.cache
 runs/
 *.rar
+
+# Tai lieu rieng, khong dua len GitHub
+CLAUDE.md
+HUONG_DAN_NHOM.md
+Giai_thich_M2.md
+PhieudanhgiaMonhoc.pdf

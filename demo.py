@@ -65,7 +65,7 @@ def _tim_trong_so(ma, ts):
     elif ma == 'm1':
         d = os.path.join(C.TRONG_SO, 'm1')
         if os.path.isdir(d):
-            for ext in ('*.pkl', '*.joblib'):
+            for ext in ('*.npz', '*.pkl', '*.joblib'):
                 cand = sorted(glob.glob(os.path.join(d, ext)))
                 if cand:
                     return os.path.relpath(cand[0], C.GOC).replace('\\', '/')
