@@ -1,29 +1,22 @@
-# Du lieu anh: chia se qua Google Drive, khong dua len GitHub
+# Du lieu anh (tai rieng, xem README)
 Datasets/
 *.zip
+*.rar
 
-# Trong so, du doan, file tam cua tung lan train (file lon hoac co duong dan rieng tung may)
+# Trong so, du doan, file tam (trong so tai o muc Releases)
 ket_qua/trong_so/
 ket_qua/du_doan/
 ket_qua/demo/
 ket_qua/du_lieu/
 ket_qua/runs_m3/
+ket_qua/*.log
+runs/
 *.pt
 *.pth
 *.pkl
+*.cache
 
 # Moi truong Python
 .venv/
 __pycache__/
 *.pyc
-
-# File tam cua ultralytics
-*.cache
-runs/
-*.rar
-
-# Tai lieu rieng, khong dua len GitHub
-CLAUDE.md
-HUONG_DAN_NHOM.md
-Giai_thich_M2.md
-PhieudanhgiaMonhoc.pdf
